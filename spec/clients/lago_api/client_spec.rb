@@ -10,7 +10,7 @@ RSpec.describe LagoApi::Client do
       expect(described_class.public_instance_methods(false)).to contain_exactly(
         :customer, :customers, :subscriptions, :subscription, :invoice, :invoices, :current_usage,
         :projected_usage,
-        :wallets, :applied_coupons, :plans, :add_ons, :coupons
+        :wallets, :applied_coupons, :activity_logs, :plans, :add_ons, :coupons
       )
     end
   end
@@ -54,6 +54,19 @@ RSpec.describe LagoApi::Client do
       )
 
       expect(client.subscriptions(external_customer_id: "acme", status: %w[active pending]).size).to eq(1)
+      expect(stub).to have_been_requested
+    end
+  end
+
+  describe "#activity_logs" do
+    it "filters by customer and start date, without a page size" do
+      stub = stub_lago(
+        "activity_logs",
+        query: { "external_customer_id" => "acme", "from_date" => "2026-11-01" },
+        body: { activity_logs: [{ "activity_type" => "invoice.drafted" }] }
+      )
+
+      expect(client.activity_logs(external_customer_id: "acme", from_date: "2026-11-01").size).to eq(1)
       expect(stub).to have_been_requested
     end
   end
