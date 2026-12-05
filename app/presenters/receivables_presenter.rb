@@ -17,7 +17,8 @@ class ReceivablesPresenter
   end
 
   def to_data
-    { period_months: filters[:months], currency: filters[:currency],
+    { overdue_period_months: filters[:months], collection_period_months: collection_months,
+      currency: filters[:currency],
       external_customer_id: filters[:external_customer_id],
       overdue_balance: overdue, overdue_totals_cents: overdue_totals, invoice_collection: collection,
       unavailable: failures, analytics_refreshed: "daily, around 00:00 UTC" }
@@ -70,26 +71,37 @@ class ReceivablesPresenter
   def header
     customer = filters[:external_customer_id]
     customer_note = customer ? ", customer #{customer} (overdue balance only; collection covers everyone)" : ""
-    "Receivables, last #{filters[:months]} month(s), #{filters[:currency] || "all currencies"}#{customer_note}:"
+    "Receivables, #{filters[:currency] || "all currencies"}#{customer_note}:"
+  end
+
+  def collection_months
+    filters[:months] || Tools::Receivables::DEFAULT_MONTHS
+  end
+
+  def overdue_scope
+    filters[:months] ? "due in the last #{filters[:months]} month(s)" : "every due date"
   end
 
   def overdue_text
     return if overdue.nil?
-    return "Overdue balance: none" if overdue.empty?
+    return "Overdue balance (#{overdue_scope}): none" if overdue.empty?
 
     lines = overdue.map do |row|
       "- due #{row[:month]} · #{Formatting.money(row[:amount_cents], row[:currency])} " \
         "(#{row[:invoices_count]} invoice(s))"
     end
     totals = overdue_totals.map { |currency, cents| Formatting.money(cents, currency) }.join(", ")
-    "Overdue balance (still unpaid, by month of payment due date):\n#{lines.join("\n")}\nTotal overdue: #{totals}"
+    "Overdue balance (still unpaid, by month of payment due date, #{overdue_scope}):\n#{lines.join("\n")}\n" \
+      "Total overdue: #{totals}"
   end
 
   def collection_text
     return if collection.nil?
-    return "Invoice collection: no finalized invoices in this period" if collection.empty?
 
-    "Invoice collection (finalized invoices by month issued and payment status):\n" \
+    title = "Invoice collection, last #{collection_months} month(s)"
+    return "#{title}: no finalized invoices" if collection.empty?
+
+    "#{title} (finalized invoices by month issued and payment status):\n" \
       "#{collection.map { |row| collection_line(row) }.join("\n")}"
   end
 
