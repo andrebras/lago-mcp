@@ -36,7 +36,9 @@ class McpServerFactory
     Tools::ChangeSubscription,
     Tools::IssueCreditNote,
     Tools::VoidInvoice,
-    Tools::RetryInvoicePayment
+    Tools::RetryInvoicePayment,
+    Tools::ApplyCoupon,
+    Tools::TopUpWallet
   ].freeze
 
   WRITE_INSTRUCTIONS = <<~TEXT.squish
