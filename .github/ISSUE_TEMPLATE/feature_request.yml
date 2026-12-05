@@ -1,0 +1,20 @@
+name: Feature request
+description: A question lago-mcp should be able to answer
+labels: [enhancement]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Which question should it answer?
+      description: Write it the way a person would ask it, for example "Which customers have unpaid invoices?"
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who asks it, and how often?
+  - type: textarea
+    id: data
+    attributes:
+      label: Which Lago data does it need?
+      description: Optional. Endpoints or objects, if you know them.

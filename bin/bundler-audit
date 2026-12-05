@@ -1,0 +1,10 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "rubygems"
+require "bundler/setup"
+
+# Default to checking against a freshly updated advisory database.
+ARGV.replace(%w[check --update]) if ARGV.empty?
+
+load Gem.bin_path("bundler-audit", "bundler-audit")

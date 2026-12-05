@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs lago-mcp over stdio, for MCP clients that start the server themselves
+# (Claude Code, Claude Desktop local servers, MCP Inspector).
+#
+# stdout carries the protocol, so nothing else may print to it: Rails logs go to stderr.
+
+ENV["RAILS_ENV"] ||= "development"
+
+require_relative "../config/environment"
+
+server = McpServerFactory.build(principal: "stdio")
+MCP::Server::Transports::StdioTransport.new(server).open

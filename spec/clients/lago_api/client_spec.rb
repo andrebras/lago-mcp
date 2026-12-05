@@ -1,0 +1,98 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe LagoApi::Client do
+  subject(:client) { lago_client }
+
+  describe "read-only guarantee" do
+    it "exposes no method that could change billing data" do
+      expect(described_class.public_instance_methods(false)).to contain_exactly(
+        :customer, :customers, :subscriptions, :invoice, :invoices, :current_usage,
+        :wallets, :applied_coupons, :plans, :add_ons, :coupons
+      )
+    end
+  end
+
+  describe ".from_config" do
+    it "builds a client from Rails configuration" do
+      expect(described_class.from_config).to be_a(described_class)
+    end
+
+    it "refuses to start without an API key" do
+      config = ActiveSupport::OrderedOptions.new.merge!(api_key: "", api_url: LagoHelpers::BASE_URL)
+
+      expect { described_class.from_config(config) }.to raise_error(ArgumentError, /LAGO_API_KEY/)
+    end
+  end
+
+  describe "#customer" do
+    it "sends the API key and returns the customer" do
+      stub = stub_lago("customers/acme", body: { customer: customer_payload })
+      stub.with(headers: { "Authorization" => "Bearer test-api-key" })
+
+      expect(client.customer("acme")).to include("external_id" => "acme", "name" => "Acme Inc")
+      expect(stub).to have_been_requested
+    end
+
+    it "escapes external IDs" do
+      stub = stub_lago("customers/acme%2Feu", body: { customer: customer_payload(external_id: "acme/eu") })
+
+      client.customer("acme/eu")
+
+      expect(stub).to have_been_requested
+    end
+  end
+
+  describe "#subscriptions" do
+    it "sends filters as Lago query parameters and drops empty ones" do
+      stub = stub_lago(
+        "subscriptions",
+        query: { "external_customer_id" => "acme", "status" => %w[active pending], "per_page" => "100" },
+        body: { subscriptions: [subscription_payload] }
+      )
+
+      expect(client.subscriptions(external_customer_id: "acme", status: %w[active pending]).size).to eq(1)
+      expect(stub).to have_been_requested
+    end
+  end
+
+  describe "error handling" do
+    {
+      404 => LagoApi::Error::NotFound,
+      401 => LagoApi::Error::Unauthorized,
+      403 => LagoApi::Error::Unauthorized,
+      422 => LagoApi::Error::RequestFailed,
+      429 => LagoApi::Error::RateLimited,
+      500 => LagoApi::Error::Unavailable
+    }.each do |status, error_class|
+      it "raises #{error_class.name.demodulize} on HTTP #{status}" do
+        stub_lago("customers/acme", status:, body: { error: "nope" })
+
+        expect { client.customer("acme") }.to raise_error(error_class)
+      end
+    end
+
+    it "raises Unavailable on timeouts" do
+      stub_request(:get, "#{LagoHelpers::BASE_URL}customers/acme").to_timeout
+
+      expect { client.customer("acme") }.to raise_error(LagoApi::Error::Unavailable)
+    end
+
+    it "never puts the API key in error messages" do
+      stub_lago("customers/acme", status: 401, body: {})
+
+      expect { client.customer("acme") }.to raise_error { |error| expect(error.message).not_to include("test-api-key") }
+    end
+  end
+
+  describe "retries" do
+    it "retries transient failures before giving up" do
+      stub_request(:get, "#{LagoHelpers::BASE_URL}customers/acme")
+        .to_return({ status: 503 }, { status: 200, body: { customer: customer_payload }.to_json,
+                                       headers: { "Content-Type" => "application/json" } })
+
+      expect(lago_client(retries: 1).customer("acme")).to include("external_id" => "acme")
+    end
+  end
+end
