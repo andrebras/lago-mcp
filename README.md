@@ -41,7 +41,7 @@ Run the server on your machine against a **development** Lago account and connec
 
 ### 1. Requirements
 
-- Ruby 3.4.7 (see [`.ruby-version`](.ruby-version)); any version manager works
+- Ruby 3.4.13 (see [`.ruby-version`](.ruby-version)); any version manager works
 - A Lago API key for a development organization (Lago: **Developers → API keys**)
 
 ### 2. Install
