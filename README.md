@@ -251,6 +251,11 @@ bin/lago-mcp            stdio transport
 3. Add the tool to `McpServerFactory::TOOLS`.
 4. Add a spec in `spec/mcp/tools/` that stubs the Lago calls it makes.
 
+If the tool needs a Lago call the client does not have yet, add a method to the matching module in
+`app/clients/lago_api/endpoints/` (one module per area of the API). It must call the client's private `get`, and it
+must be added to the list in the read-only guard spec (`spec/clients/lago_api/client_spec.rb`), which fails on any
+public client method it does not list and checks that each one sends only `GET` requests.
+
 ## Roadmap
 
 - **Hosted mode with per-user sign-in:** OAuth (the standard sign-in protocol MCP clients use) replacing the shared
