@@ -6,6 +6,8 @@ module Resources
   class Customer < MCP::ResourceTemplate
     extend Reading
 
+    TOOL = Tools::CustomerOverview
+
     uri_template "lago://customer/{external_id}"
     resource_template_name "customer"
     title "Customer overview"
@@ -24,7 +26,7 @@ module Resources
       rescue ArgumentError
         raise MCP::Server::ResourceNotFoundError, uri
       end
-      read_tool(server_context, uri:, tool: Tools::CustomerOverview, arguments: { external_customer_id: decoded })
+      read_tool(server_context, uri:, tool: TOOL, arguments: { external_customer_id: decoded })
     end
   end
 end
