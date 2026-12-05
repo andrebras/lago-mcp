@@ -34,6 +34,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `current_usage` | "How much usage has Acme accrued this month?" |
 | `upcoming_invoice` | "Roughly what will Acme's next invoice be?" (an estimate before tax, coupons and credits) |
 | `plan_catalog` | "What does the `pro_monthly` plan include?" |
+| `billing_health` | "Is anything wrong with billing right now?" (overdue invoices, failed payments, stale drafts, failed invoices) |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
