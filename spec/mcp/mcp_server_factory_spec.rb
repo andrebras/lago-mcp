@@ -10,7 +10,7 @@ RSpec.describe McpServerFactory do
   it "offers the read-only Lago tools" do
     expect(listed_tools.pluck(:name)).to contain_exactly(
       "find_customer", "customer_overview", "explain_invoice", "list_subscriptions", "get_subscription",
-      "current_usage", "plan_catalog"
+      "current_usage", "upcoming_invoice", "plan_catalog"
     )
   end
 

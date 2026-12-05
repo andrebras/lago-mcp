@@ -9,6 +9,7 @@ RSpec.describe LagoApi::Client do
     it "exposes no method that could change billing data" do
       expect(described_class.public_instance_methods(false)).to contain_exactly(
         :customer, :customers, :subscriptions, :subscription, :invoice, :invoices, :current_usage,
+        :projected_usage,
         :wallets, :applied_coupons, :plans, :add_ons, :coupons
       )
     end

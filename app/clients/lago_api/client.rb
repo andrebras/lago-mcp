@@ -54,6 +54,12 @@ module LagoApi
       get(path, external_subscription_id:).fetch("customer_usage")
     end
 
+    # Lago's estimate of the usage at the end of the current billing period, from usage so far.
+    def projected_usage(external_customer_id:, external_subscription_id:)
+      path = "customers/#{escape(external_customer_id)}/projected_usage"
+      get(path, external_subscription_id:).fetch("customer_projected_usage")
+    end
+
     def wallets(external_customer_id:)
       get("wallets", external_customer_id:, per_page: MAX_PER_PAGE).fetch("wallets")
     end

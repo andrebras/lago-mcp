@@ -3,8 +3,6 @@
 module Tools
   # Usage-based charges accrued so far in the current billing period.
   class CurrentUsage < BaseTool
-    MAX_SUBSCRIPTIONS = 5
-
     read_only "Current usage"
     description <<~TEXT.squish
       Usage-based charges accrued so far in the current billing period, per billable metric.
@@ -33,9 +31,7 @@ module Tools
       end
 
       def active_subscription_ids(lago, external_customer_id)
-        lago.subscriptions(external_customer_id:, status: ["active"])
-            .first(MAX_SUBSCRIPTIONS)
-            .map { |sub| sub.fetch("external_id") }
+        ActiveSubscriptions.of(lago, external_customer_id).map { |sub| sub.fetch("external_id") }
       end
 
       def render(external_customer_id, usages)
