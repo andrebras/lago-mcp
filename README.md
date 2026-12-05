@@ -228,10 +228,14 @@ Set `LAGO_MCP_WRITE=true` and `LAGO_MCP_WRITE_SECRET` to turn them on. The serve
 | Write tool | Previews | Lago endpoint used by `apply_change` |
 |---|---|---|
 | `change_subscription` | Moving a subscription to another plan (upgrade now or downgrade at period end), or terminating it. Prorated and final invoice amounts are not previewed. | `POST /subscriptions`, `DELETE /subscriptions/{external_id}` |
+| `issue_credit_note` | A credit note on chosen invoice fees, with tax and total from Lago's credit note estimate, split into credit and refund. Needs Lago's premium credit notes. | `POST /credit_notes` (preview: `POST /credit_notes/estimate`, which stores nothing) |
+| `void_invoice` | Voiding a finalized, unpaid invoice, without a credit note. | `POST /invoices/{lago_id}/void` |
+| `retry_invoice_payment` | Asking the payment provider to collect a finalized, unpaid invoice again. | `POST /invoices/{lago_id}/retry_payment` |
 
 Every change takes two steps, so nothing changes before a person has seen exactly what will happen:
 
-1. **Preview.** Calling a write tool only reads from Lago (`GET` requests). It describes what would change and
+1. **Preview.** Calling a write tool only reads from Lago: `GET` requests, plus Lago estimate endpoints that
+   take a `POST` but store nothing (today only `POST /credit_notes/estimate`). It describes what would change and
    returns a *confirmation token*.
 2. **Apply.** The `apply_change` tool takes that token and makes the change. The AI assistant is told to show
    the preview to the person it works with and to call `apply_change` only after they explicitly confirm.
