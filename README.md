@@ -46,6 +46,10 @@ from your live Lago account, without anyone writing queries or clicking through 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
 
+`find_customer` (name or email searches) and `list_subscriptions` return one page at a time. When there may be
+more, the structured data has a `next_cursor` and the text ends with a "More results" line. Pass that cursor back
+with the same filters to get the next page. A cursor is an opaque string; changing the filters makes it invalid.
+
 ### Resources
 
 MCP resources are read-only documents a client can attach to a conversation as context, instead of the model

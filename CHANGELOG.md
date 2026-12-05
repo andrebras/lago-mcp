@@ -48,4 +48,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   `plan_catalog`), labelled with the environment and audit-logged as `mcp.resource_read`.
 - MCP prompts `explain_charge`, `preflight_plan_change` and `weekly_billing_health`: ready-made requests that
   tell the model which read-only tools to call and how to present the answer.
+- `find_customer` and `list_subscriptions` take an optional `cursor` and return `next_cursor`, so programs can page
+  through results.
 - CI: RSpec with coverage, RuboCop, Brakeman, bundler-audit, gitleaks, CodeQL and a Docker build.
