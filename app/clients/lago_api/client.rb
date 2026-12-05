@@ -118,6 +118,16 @@ module LagoApi
       get("analytics/invoiced_usage", currency:, months:).fetch("invoiced_usages")
     end
 
+    # Receivables analytics: one row per month (and currency). Lago refreshes them once a day, around midnight UTC.
+    # Invoice collection is a premium feature; Lago answers 403 without a premium licence.
+    def overdue_balance(currency: nil, months: nil, external_customer_id: nil)
+      get("analytics/overdue_balance", currency:, months:, external_customer_id:).fetch("overdue_balances")
+    end
+
+    def invoice_collection(currency: nil, months: nil)
+      get("analytics/invoice_collection", currency:, months:).fetch("invoice_collections")
+    end
+
     private
 
     attr_reader :connection

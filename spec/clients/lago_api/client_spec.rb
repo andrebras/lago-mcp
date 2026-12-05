@@ -11,7 +11,8 @@ RSpec.describe LagoApi::Client do
         :customer, :customers, :subscriptions, :subscription, :invoice, :invoices, :credit_notes, :current_usage,
         :projected_usage,
         :wallets, :applied_coupons, :activity_logs, :plans, :add_ons, :coupons, :billable_metrics, :taxes,
-        :mrr, :gross_revenue, :invoiced_usage
+        :mrr, :gross_revenue, :invoiced_usage,
+        :overdue_balance, :invoice_collection
       )
     end
   end
@@ -33,6 +34,25 @@ RSpec.describe LagoApi::Client do
       stub_lago("analytics/invoiced_usage", query: {}, body: { invoiced_usages: [] })
 
       expect([client.mrr, client.invoiced_usage]).to eq([[], []])
+    end
+  end
+
+  describe "receivables analytics" do
+    it "sends currency, months and customer as Lago query parameters" do
+      stub = stub_lago(
+        "analytics/overdue_balance",
+        query: { "currency" => "EUR", "months" => "6", "external_customer_id" => "acme" },
+        body: { overdue_balances: [{ "month" => "2026-11-01T00:00:00.000Z", "amount_cents" => 100 }] }
+      )
+
+      expect(client.overdue_balance(currency: "EUR", months: 6, external_customer_id: "acme").size).to eq(1)
+      expect(stub).to have_been_requested
+    end
+
+    it "reads invoice collection without filters" do
+      stub_lago("analytics/invoice_collection", query: {}, body: { invoice_collections: [] })
+
+      expect(client.invoice_collection).to eq([])
     end
   end
 

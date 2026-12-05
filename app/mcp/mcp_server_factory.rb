@@ -17,7 +17,8 @@ class McpServerFactory
     Tools::UpcomingInvoice,
     Tools::PlanCatalog,
     Tools::BillingHealth,
-    Tools::RevenueReport
+    Tools::RevenueReport,
+    Tools::Receivables
   ].freeze
 
   INSTRUCTIONS = <<~TEXT.squish
