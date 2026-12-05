@@ -46,7 +46,7 @@ module Tools
       # subscription's usage as unavailable (nil) instead of failing the whole overview.
       def current_usage(lago, id, subscriptions)
         active = subscriptions.select { |sub| sub["status"] == "active" }
-        entries = active.first(CurrentUsage::MAX_SUBSCRIPTIONS).map do |sub|
+        entries = active.first(ActiveSubscriptions::LIMIT).map do |sub|
           { external_subscription_id: sub["external_id"], usage: usage_or_nil(lago, id, sub["external_id"]) }
         end
         { active_subscriptions: active.size, entries: }
