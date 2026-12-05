@@ -36,6 +36,12 @@ module Tools
         []
       end
 
+      # The tool's ToolResult, without the label, the audit line or error handling. MCP resources use it to
+      # serve what a tool returns.
+      def run(server_context, **arguments)
+        execute(**execution_context(server_context), **arguments)
+      end
+
       private
 
       # details: extra audit log fields a tool may add while it runs.
@@ -54,7 +60,7 @@ module Tools
 
       # Read tools run `execute`; write tools override this to preview instead (see WriteTool).
       def result_for(server_context, arguments, _details)
-        execute(**execution_context(server_context), **arguments)
+        run(server_context, **arguments)
       end
 
       # What `execute` receives besides the tool arguments. A tool that needs more context overrides this.
