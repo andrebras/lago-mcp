@@ -4,7 +4,8 @@ require "rails_helper"
 
 RSpec.describe CustomerOverviewPresenter do
   def render(**snapshot)
-    empty = { subscriptions: [], wallets: [], coupons: [], unpaid_invoices: [], recent_invoices: [] }
+    empty = { subscriptions: [], current_usage: { active_subscriptions: 0, entries: [] }, wallets: [], coupons: [],
+              unpaid_invoices: [], recent_invoices: [] }
     described_class.new({ customer: customer_payload }.merge(empty, snapshot)).to_text
   end
 

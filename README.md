@@ -26,7 +26,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | Tool | Answers questions like |
 |---|---|
 | `find_customer` | "Which customer is billing@acme.com?" |
-| `customer_overview` | "What is Acme subscribed to, what do they owe, which coupons and credits do they have?" |
+| `customer_overview` | "What is Acme subscribed to, what have they used this month, what do they owe, which coupons and credits do they have?" |
 | `explain_invoice` | "Why is invoice ACM-202611-001 this amount?" |
 | `list_subscriptions` | "Who is on the Pro plan?", "Which subscriptions change plan soon?" |
 | `get_subscription` | "When does subscription acme-pro renew, and is a plan change pending?" |
@@ -48,6 +48,9 @@ Email: billing@acme.test · Currency: EUR · Customer since: 2025-03-01
 
 Subscriptions (active and pending):
 - pro_monthly · active · billed calendar · started 2025-03-01 (external_id: acme-pro)
+
+Current usage this billing period (before tax):
+- acme-pro: EUR 25.00 (2026-12-01 to 2026-12-31)
 
 Active wallets:
 - Prepaid: EUR 50.00 (50.0 credits)

@@ -3,9 +3,15 @@
 require "rails_helper"
 
 RSpec.describe Tools::CustomerOverview do
+  let(:usage) do
+    { "from_datetime" => "2026-12-01T00:00:00Z", "to_datetime" => "2026-12-31T23:59:59Z",
+      "currency" => "EUR", "amount_cents" => 2_500, "charges_usage" => [] }
+  end
+
   before do
     stub_lago("customers/acme", body: { customer: customer_payload })
     stub_lago("subscriptions", body: { subscriptions: [subscription_payload] })
+    stub_lago("customers/acme/current_usage", body: { customer_usage: usage })
     stub_lago("wallets", body: {
                 wallets: [
                   { "name" => "Prepaid", "status" => "active", "balance_cents" => 5_000, "currency" => "EUR",
@@ -38,5 +44,39 @@ RSpec.describe Tools::CustomerOverview do
 
     expect(response.structured_content).to include(environment: "TEST")
     expect(response.structured_content[:unpaid_invoices].size).to eq(2)
+  end
+
+  it "shows current usage for each active subscription" do
+    text = text_of(call_tool(described_class, external_customer_id: "acme"))
+
+    expect(text).to include("Current usage this billing period (before tax):\n" \
+                            "- acme-pro: EUR 25.00 (2026-12-01 to 2026-12-31)")
+  end
+
+  it "skips pending subscriptions and caps the usage calls" do
+    subscriptions = Array.new(6) { |i| subscription_payload(external_id: "acme-#{i}") }
+    stub_lago("subscriptions", body: { subscriptions: subscriptions + [subscription_payload(status: "pending")] })
+
+    text = text_of(call_tool(described_class, external_customer_id: "acme"))
+
+    expect(text).to include("(before tax, shown for 5 of 6 subscriptions)")
+    expect(a_request(:get, %r{customers/acme/current_usage})).to have_been_made.times(5)
+  end
+
+  it "marks usage as unavailable when Lago fails for one subscription" do
+    stub_lago("customers/acme/current_usage", status: 500, body: {})
+
+    response = call_tool(described_class, external_customer_id: "acme")
+
+    expect(response).not_to be_error
+    expect(text_of(response)).to include("- acme-pro: usage unavailable")
+  end
+
+  it "says so when there is no active subscription" do
+    stub_lago("subscriptions", body: { subscriptions: [subscription_payload(status: "pending")] })
+
+    text = text_of(call_tool(described_class, external_customer_id: "acme"))
+
+    expect(text).to include("Current usage this billing period (before tax): none")
   end
 end
