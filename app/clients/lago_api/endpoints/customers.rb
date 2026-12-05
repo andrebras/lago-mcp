@@ -12,6 +12,13 @@ module LagoApi
         get("customers", search_term:, page:, per_page:).fetch("customers")
       end
 
+      # A link to the customer's Lago portal. It is a GET, but the portal lets whoever holds the link change the
+      # customer's details and top up wallets, so Lago needs write permission on customers for it. Only the
+      # write-mode customer_portal_link tool calls this.
+      def customer_portal_url(external_id)
+        get("customers/#{escape(external_id)}/portal_url").fetch("customer").fetch("portal_url")
+      end
+
       def current_usage(external_customer_id:, external_subscription_id:)
         path = "customers/#{escape(external_customer_id)}/current_usage"
         get(path, external_subscription_id:).fetch("customer_usage")

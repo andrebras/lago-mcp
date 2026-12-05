@@ -8,7 +8,7 @@ RSpec.describe LagoApi::Client do
   describe "read-only guarantee" do
     let(:read_methods) do
       %i[
-        customer customers current_usage projected_usage
+        customer customers current_usage projected_usage customer_portal_url
         subscriptions subscription
         invoice invoices invoice_pages credit_notes credit_note_pages
         wallets wallet wallet_transaction_count applied_coupons wallet_pages applied_coupon_pages
