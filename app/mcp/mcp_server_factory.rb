@@ -32,7 +32,9 @@ class McpServerFactory
   TEXT
 
   # Tools that change billing data, offered only in write mode. Each one previews; apply_change writes.
-  WRITE_TOOLS = [].freeze
+  WRITE_TOOLS = [
+    Tools::ChangeSubscription
+  ].freeze
 
   WRITE_INSTRUCTIONS = <<~TEXT.squish
     Write mode is on. Tools that are not marked read-only only preview a change and return a confirmation

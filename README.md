@@ -225,6 +225,10 @@ docker run -p 3000:3000 -e LAGO_API_KEY=... -e LAGO_ENVIRONMENT=dev -e MCP_HTTP_
 Set `LAGO_MCP_WRITE=true` and `LAGO_MCP_WRITE_SECRET` to turn them on. The server title then reads
 "Lago (write mode)" and its instructions start with the environment, for example `[PROD] write mode`.
 
+| Write tool | Previews | Lago endpoint used by `apply_change` |
+|---|---|---|
+| `change_subscription` | Moving a subscription to another plan (upgrade now or downgrade at period end), or terminating it. Prorated and final invoice amounts are not previewed. | `POST /subscriptions`, `DELETE /subscriptions/{external_id}` |
+
 Every change takes two steps, so nothing changes before a person has seen exactly what will happen:
 
 1. **Preview.** Calling a write tool only reads from Lago (`GET` requests). It describes what would change and

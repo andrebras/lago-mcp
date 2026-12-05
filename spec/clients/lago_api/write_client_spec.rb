@@ -8,7 +8,31 @@ RSpec.describe LagoApi::WriteClient do
   describe "allowed write endpoints" do
     # Every Lago write lago-mcp can make is listed here. Adding one needs a deliberate change to this list.
     it "exposes exactly the reviewed write endpoints" do
-      expect(described_class.public_instance_methods(false)).to be_empty
+      expect(described_class.public_instance_methods(false)).to contain_exactly(
+        :change_plan, :terminate_subscription
+      )
+    end
+  end
+
+  describe "#change_plan" do
+    it "assigns the new plan to the existing subscription" do
+      stub = stub_lago_write(:post, "subscriptions", body: { subscription: subscription_payload })
+             .with(body: { subscription: { external_customer_id: "acme", external_id: "acme-pro",
+                                           plan_code: "pro_yearly" } }.to_json)
+
+      client.change_plan(external_customer_id: "acme", external_id: "acme-pro", plan_code: "pro_yearly")
+
+      expect(stub).to have_been_requested
+    end
+  end
+
+  describe "#terminate_subscription" do
+    it "terminates the active subscription" do
+      stub = stub_lago_write(:delete, "subscriptions/acme%2Fpro", body: { subscription: subscription_payload })
+
+      client.terminate_subscription("acme/pro")
+
+      expect(stub).to have_been_requested
     end
   end
 

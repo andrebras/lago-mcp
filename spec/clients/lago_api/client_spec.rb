@@ -13,7 +13,7 @@ RSpec.describe LagoApi::Client do
         invoice invoices invoice_pages credit_notes credit_note_pages
         wallets applied_coupons wallet_pages applied_coupon_pages
         activity_logs
-        plans add_ons coupons billable_metrics taxes
+        plans plan add_ons coupons billable_metrics taxes
         mrr gross_revenue invoiced_usage overdue_balance invoice_collection
       ]
     end
@@ -216,6 +216,14 @@ RSpec.describe LagoApi::Client do
 
     it "refuses filters Lago does not know, instead of sending them" do
       expect { client.invoices(overdue: true) }.to raise_error(ArgumentError, /overdue/)
+    end
+  end
+
+  describe "#plan" do
+    it "fetches one plan by its code" do
+      stub_lago("plans/pro%20yearly", body: { plan: { "code" => "pro yearly" } })
+
+      expect(client.plan("pro yearly")).to eq("code" => "pro yearly")
     end
   end
 

@@ -9,6 +9,10 @@ module LagoApi
         get("plans", per_page: Client::MAX_PER_PAGE).fetch("plans")
       end
 
+      def plan(code)
+        get("plans/#{escape(code)}").fetch("plan")
+      end
+
       def add_ons
         get("add_ons", per_page: Client::MAX_PER_PAGE).fetch("add_ons")
       end
