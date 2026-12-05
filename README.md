@@ -58,7 +58,8 @@ with the same filters to get the next page. A cursor is an opaque string; changi
 ### Resources
 
 MCP resources are read-only documents a client can attach to a conversation as context, instead of the model
-calling a tool. Each one serves what a tool returns, labelled with the environment, as text and as JSON.
+calling a tool. Each one serves what a tool returns, labelled with the environment, as text and as JSON. A
+resource is offered only when the server offers its tool (see [Tool groups](#tool-groups)).
 
 | Resource | Serves |
 |---|---|
@@ -68,7 +69,8 @@ calling a tool. Each one serves what a tool returns, labelled with the environme
 ### Prompts
 
 MCP prompts are ready-made requests you pick in your client, often as a slash command. A prompt does not read
-Lago itself: it tells the model which tools to call and how to present the answer.
+Lago itself: it tells the model which tools to call and how to present the answer. A prompt is offered only when
+the server offers every tool it always uses (see [Tool groups](#tool-groups)).
 
 | Prompt | Arguments | What it does |
 |---|---|---|
@@ -230,8 +232,10 @@ A tool group is the set of read-only tools one kind of user needs. A server offe
 | `developer`, `all` | Every read-only tool, including `diff_environments` when it is configured. |
 
 A group may also name a tool that is not registered yet; it appears in its groups once it exists.
-Groups only narrow the read-only tools: write tools are not part of any group, and only write mode
-(`LAGO_MCP_WRITE`) decides whether they are offered. The groups apply to the whole server for now (stdio and the
+Among the tools, groups only narrow the read-only ones: write tools are not part of any group, and only write mode
+(`LAGO_MCP_WRITE`) decides whether they are offered. Groups narrow the prompts and resources too: a prompt is
+offered only when every tool it always uses is offered (for example `support` has no `weekly_billing_health`), and
+a resource only when the tool it serves is offered. The groups apply to the whole server for now (stdio and the
 shared HTTP token); per-user sign-in will pass each person's groups.
 
 ## Running the HTTP server

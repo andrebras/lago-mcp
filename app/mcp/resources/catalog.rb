@@ -5,6 +5,8 @@ module Resources
   class Catalog < MCP::Resource
     extend Reading
 
+    TOOL = Tools::PlanCatalog
+
     uri "lago://catalog"
     resource_name "catalog"
     title "Plan catalog"
@@ -12,7 +14,7 @@ module Resources
     mime_type "text/plain"
 
     def self.contents(server_context:)
-      read_tool(server_context, uri:, tool: Tools::PlanCatalog)
+      read_tool(server_context, uri:, tool: TOOL)
     end
   end
 end

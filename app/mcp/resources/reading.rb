@@ -6,7 +6,14 @@ module Resources
   # * serves what a read-only tool returns, as text (labelled "[PROD] ...") and as JSON
   # * writes an audit log line for every read
   # * turns Lago API failures into readable MCP errors instead of "Internal error"
+  #
+  # A resource names the tool it serves in TOOL, and is offered only when that tool is offered.
   module Reading
+    # The tools this resource always uses, by name, like Prompts::BasePrompt.tools_used.
+    def tools_used
+      [self::TOOL.tool_name]
+    end
+
     private
 
     # Runs `tool` with `arguments` and returns its answer as two contents of `uri`: text and JSON.
