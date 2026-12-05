@@ -50,6 +50,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `customer_portal_link` tool, write mode only: a customer's Lago portal link, marked as sensitive. Whoever holds
   the link can update the customer's details and top up wallets, so it is not offered in read-only mode, and
   each issuance is audited without the link.
+- Tool groups also narrow the MCP prompts and resources: each is offered only when the tools it uses are offered.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
