@@ -59,9 +59,9 @@ module LagoApi
       post("applied_coupons", { applied_coupon: { external_customer_id:, coupon_code: } }).fetch("applied_coupon")
     end
 
-    # POST /wallet_transactions. Credits are numeric strings, as Lago's schema asks.
-    def top_up_wallet(wallet_id:, paid_credits:, granted_credits:)
-      body = { wallet_transaction: { wallet_id:, paid_credits:, granted_credits: } }
+    # POST /wallet_transactions. Credits are numeric strings, as Lago's schema asks; nil ones are left out.
+    def top_up_wallet(wallet_id:, paid_credits: nil, granted_credits: nil)
+      body = { wallet_transaction: { wallet_id:, paid_credits:, granted_credits: }.compact }
       post("wallet_transactions", body).fetch("wallet_transactions")
     end
 

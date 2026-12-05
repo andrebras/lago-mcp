@@ -53,7 +53,7 @@ RSpec.describe Tools::TopUpWallet do
     expect(text_of(apply_preview(response))).to eq("[TEST] Done. Wallet w-1: granted 5.0 credits (settled).")
     stub_transaction_count(3)
     expect(text_of(apply_preview(response))).to include("changed since the preview")
-    expect(write.with(body: { wallet_transaction: { wallet_id: "w-1", paid_credits: "0", granted_credits: "5" } }
+    expect(write.with(body: { wallet_transaction: { wallet_id: "w-1", granted_credits: "5" } }
       .to_json)).to have_been_requested.once
   end
 

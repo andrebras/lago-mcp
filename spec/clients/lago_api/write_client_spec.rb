@@ -24,11 +24,11 @@ RSpec.describe LagoApi::WriteClient do
       expect(stub).to have_been_requested
     end
 
-    it "tops up a wallet with credits as strings" do
+    it "tops up a wallet with credits as strings, leaving out the kinds not given" do
       stub = stub_lago_write(:post, "wallet_transactions", body: { wallet_transactions: [] })
-             .with(body: { wallet_transaction: { wallet_id: "w-1", paid_credits: "10", granted_credits: "0" } }.to_json)
+             .with(body: { wallet_transaction: { wallet_id: "w-1", paid_credits: "10" } }.to_json)
 
-      expect(client.top_up_wallet(wallet_id: "w-1", paid_credits: "10", granted_credits: "0")).to eq([])
+      expect(client.top_up_wallet(wallet_id: "w-1", paid_credits: "10")).to eq([])
       expect(stub).to have_been_requested
     end
   end

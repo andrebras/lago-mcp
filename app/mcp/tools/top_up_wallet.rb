@@ -37,8 +37,7 @@ module Tools
       end
 
       def state(snapshot)
-        { wallet: snapshot[:wallet].slice("status", "rate_amount", "credits_balance"),
-          transactions: snapshot[:transactions] }
+        { wallet: snapshot[:wallet].slice("status", "rate_amount"), transactions: snapshot[:transactions] }
       end
 
       def preview(snapshot, paid_credits: "0", granted_credits: "0", **)
@@ -65,7 +64,13 @@ module Tools
       end
 
       def perform(write:, wallet_id:, paid_credits: "0", granted_credits: "0", **)
-        write.top_up_wallet(wallet_id:, paid_credits:, granted_credits:)
+        write.top_up_wallet(wallet_id:, paid_credits: positive(paid_credits),
+                            granted_credits: positive(granted_credits))
+      end
+
+      # Only the kinds of credits being added are sent to Lago.
+      def positive(credits)
+        credits if credits.to_d.positive?
       end
 
       def applied(transactions, wallet_id:, **)

@@ -221,7 +221,7 @@ RSpec.describe LagoApi::Client do
 
   describe "#wallet_transaction_count" do
     it "reads the total from Lago's pagination metadata" do
-      stub_lago("wallets/w-1/wallet_transactions", query: { "per_page" => "1" },
+      stub_lago("wallets/w-1/wallet_transactions", query: { "transaction_type" => "inbound", "per_page" => "1" },
                                                    body: { wallet_transactions: [], meta: { total_count: 3 } })
 
       expect(client.wallet_transaction_count("w-1")).to eq(3)

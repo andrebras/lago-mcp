@@ -12,10 +12,12 @@ module LagoApi
         get("wallets/#{escape(lago_id)}").fetch("wallet")
       end
 
-      # How many transactions the wallet has had: a top-up adds one, so the count shows whether it happened.
-      # Lago's pagination metadata carries the total; a response without it fails rather than counting as nil.
+      # How many credits the wallet has received (inbound transactions): a top-up adds one, so the count shows
+      # whether it happened, and spending credits does not change it. Lago's pagination metadata carries the
+      # total; a response without it fails rather than counting as nil.
       def wallet_transaction_count(lago_id)
-        get("wallets/#{escape(lago_id)}/wallet_transactions", per_page: 1).fetch("meta").fetch("total_count")
+        path = "wallets/#{escape(lago_id)}/wallet_transactions"
+        get(path, transaction_type: "inbound", per_page: 1).fetch("meta").fetch("total_count")
       end
 
       def applied_coupons(external_customer_id:, status: nil)
