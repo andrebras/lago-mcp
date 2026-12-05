@@ -23,8 +23,11 @@ RSpec.describe Tools::PeriodClose do
   context "with a month of invoices and credit notes" do
     before do
       stub_list("invoices", :invoices, [
-                  invoice_payload(applied_taxes: [tax("pt_vat", 23.0, 2_300, 10_000)]),
+                  invoice_payload(applied_taxes: [tax("pt_vat", 23.0, 2_300, 10_000)],
+                                  sub_total_including_taxes_amount_cents: 12_300, prepaid_credit_amount_cents: 1_000,
+                                  total_amount_cents: 11_300),
                   invoice_payload(number: "ACM-202611-002", issuing_date: "2026-11-30",
+                                  sub_total_including_taxes_amount_cents: 12_300,
                                   applied_taxes: [tax("pt_vat", 23.0, 230, 1_000), tax("pt_reduced", 6.0, 60, 1_000)]),
                   invoice_payload(number: "GLX-202611-001", currency: "USD", applied_taxes: []),
                   invoice_payload(number: "ACM-202610-009", issuing_date: "2026-10-31"),
@@ -34,14 +37,17 @@ RSpec.describe Tools::PeriodClose do
       stub_list("credit_notes", :credit_notes, notes, query: hash_including(november))
     end
 
-    it "totals finalized invoices issued in the month per currency" do
+    it "totals finalized invoices issued in the month per currency, from subtotal to total" do
       response = call_tool(described_class, month: "2026-11")
       eur = response.structured_content.dig(:invoices, :totals_by_currency, "EUR")
 
-      expect(text_of(response)).to include("Finalized invoices: 3\n- EUR: 2 invoice(s) · subtotal before tax " \
-                                           "EUR 200.00 · taxes EUR 46.00 · total EUR 246.00")
+      expect(text_of(response)).to include("Finalized invoices: 3\n- EUR: 2 invoice(s) · coupons deducted EUR 0.00 · " \
+                                           "subtotal before tax EUR 200.00 · taxes EUR 46.00 · subtotal with tax " \
+                                           "EUR 246.00 · prepaid credits EUR 10.00 · progressive billing credits " \
+                                           "EUR 0.00 · credit notes applied EUR 0.00 · total EUR 236.00")
       expect(text_of(response)).to include("- USD: 1 invoice(s)")
-      expect(eur).to include("count" => 2, "total_amount_cents" => 24_600)
+      expect(eur).to include("count" => 2, "sub_total_including_taxes_amount_cents" => 24_600,
+                             "total_amount_cents" => 23_600)
       expect(text_of(response)).to include("- ACM-202611-002 · 2026-11-30 · acme · subtotal EUR 100.00")
     end
 

@@ -2,17 +2,26 @@
 
 # Lays out one month of finalized invoices and credit notes (see Tools::PeriodClose) for reconciliation.
 class PeriodClosePresenter
+  # In display order, from the subtotal to the amount invoiced.
   INVOICE_AMOUNTS = {
-    "sub_total_excluding_taxes_amount_cents" => "subtotal before tax", "taxes_amount_cents" => "taxes",
-    "total_amount_cents" => "total", "coupons_amount_cents" => "coupons deducted",
-    "prepaid_credit_amount_cents" => "prepaid credits applied", "credit_notes_amount_cents" => "credit notes applied"
+    "coupons_amount_cents" => "coupons deducted",
+    "sub_total_excluding_taxes_amount_cents" => "subtotal before tax",
+    "taxes_amount_cents" => "taxes",
+    "sub_total_including_taxes_amount_cents" => "subtotal with tax",
+    "prepaid_credit_amount_cents" => "prepaid credits",
+    "progressive_billing_credit_amount_cents" => "progressive billing credits",
+    "credit_notes_amount_cents" => "credit notes applied",
+    "total_amount_cents" => "total"
   }.freeze
+  FOOTING_NOTE = "Lago deducts prepaid credits, progressive billing credits and credit notes after tax, so the " \
+                 "total can be lower than the subtotal with tax. How subtotals are computed depends on each " \
+                 "invoice's version_number (in the structured data)."
   CREDIT_NOTE_AMOUNTS = {
     "sub_total_excluding_taxes_amount_cents" => "subtotal before tax", "taxes_amount_cents" => "taxes",
     "total_amount_cents" => "total", "credit_amount_cents" => "credited", "refund_amount_cents" => "refunded"
   }.freeze
-  INVOICE_FIELDS = %w[lago_id number issuing_date invoice_type payment_status].freeze
-  CREDIT_NOTE_FIELDS = %w[lago_id number invoice_number issuing_date reason].freeze
+  INVOICE_FIELDS = %w[lago_id number issuing_date invoice_type payment_status version_number].freeze
+  CREDIT_NOTE_FIELDS = %w[lago_id number invoice_number issuing_date reason credit_status refund_status].freeze
 
   def initialize(period:, invoices:, credit_notes:)
     @period = period
@@ -24,7 +33,7 @@ class PeriodClosePresenter
   end
 
   def to_text
-    [header, invoices.summary("Finalized invoices", "invoice(s)"), taxes.to_text,
+    [header, invoices.summary("Finalized invoices", "invoice(s)"), FOOTING_NOTE, taxes.to_text,
      credit_notes.summary("Credit notes issued", "credit note(s)"), invoices.listing("Invoices"),
      credit_notes.listing("Credit notes"), caps].compact.join("\n\n")
   end
