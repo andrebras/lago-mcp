@@ -231,6 +231,8 @@ Set `LAGO_MCP_WRITE=true` and `LAGO_MCP_WRITE_SECRET` to turn them on. The serve
 | `issue_credit_note` | A credit note on chosen invoice fees, with tax and total from Lago's credit note estimate, split into credit and refund. Needs Lago's premium credit notes. | `POST /credit_notes` (preview: `POST /credit_notes/estimate`, which stores nothing) |
 | `void_invoice` | Voiding a finalized, unpaid invoice, without a credit note. | `POST /invoices/{lago_id}/void` |
 | `retry_invoice_payment` | Asking the payment provider to collect a finalized, unpaid invoice again. | `POST /invoices/{lago_id}/retry_payment` |
+| `apply_coupon` | Applying an existing, active coupon to a customer, with the coupon's own amount and duration. | `POST /applied_coupons` |
+| `top_up_wallet` | Adding paid credits (invoiced to the customer) or free credits to an active wallet. | `POST /wallet_transactions` |
 
 Every change takes two steps, so nothing changes before a person has seen exactly what will happen:
 

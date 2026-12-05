@@ -9,8 +9,27 @@ RSpec.describe LagoApi::WriteClient do
     # Every Lago write lago-mcp can make is listed here. Adding one needs a deliberate change to this list.
     it "exposes exactly the reviewed write endpoints" do
       expect(described_class.public_instance_methods(false)).to contain_exactly(
-        :change_plan, :terminate_subscription, :void_invoice, :retry_invoice_payment, :create_credit_note
+        :change_plan, :terminate_subscription, :void_invoice, :retry_invoice_payment, :create_credit_note,
+        :apply_coupon, :top_up_wallet
       )
+    end
+  end
+
+  describe "customer credit endpoints" do
+    it "applies a coupon with its own settings" do
+      stub = stub_lago_write(:post, "applied_coupons", body: { applied_coupon: { "coupon_code" => "spring" } })
+             .with(body: { applied_coupon: { external_customer_id: "acme", coupon_code: "spring" } }.to_json)
+
+      expect(client.apply_coupon(external_customer_id: "acme", coupon_code: "spring")).to eq("coupon_code" => "spring")
+      expect(stub).to have_been_requested
+    end
+
+    it "tops up a wallet with credits as strings, leaving out the kinds not given" do
+      stub = stub_lago_write(:post, "wallet_transactions", body: { wallet_transactions: [] })
+             .with(body: { wallet_transaction: { wallet_id: "w-1", paid_credits: "10" } }.to_json)
+
+      expect(client.top_up_wallet(wallet_id: "w-1", paid_credits: "10")).to eq([])
+      expect(stub).to have_been_requested
     end
   end
 
