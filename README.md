@@ -31,6 +31,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `list_subscriptions` | "Who is on the Pro plan?", "Which subscriptions change plan soon?" |
 | `get_subscription` | "When does subscription acme-pro renew, and is a plan change pending?" |
 | `current_usage` | "How much usage has Acme accrued this month?" |
+| `upcoming_invoice` | "Roughly what will Acme's next invoice be?" (an estimate before tax, coupons and credits) |
 | `plan_catalog` | "What does the `pro_monthly` plan include?" |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
