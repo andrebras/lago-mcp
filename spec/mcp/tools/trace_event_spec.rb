@@ -15,10 +15,10 @@ RSpec.describe Tools::TraceEvent do
       "charges_usage" => charges }
   end
 
-  def stub_trace(event: self.event, metrics: [metric], charges: nil)
+  def stub_trace(event: self.event, metrics: [metric], charges: nil, plan: nil)
     stub_lago("events/tx-1", body: { event: })
     stub_lago("billable_metrics", body: { billable_metrics: metrics })
-    stub_lago("subscriptions/acme-pro", body: { subscription: subscription_payload })
+    stub_lago("subscriptions/acme-pro", body: { subscription: subscription_payload(plan:) })
     return unless charges
 
     stub_lago("customers/acme/current_usage", query: { "external_subscription_id" => "acme-pro" },
@@ -51,9 +51,17 @@ RSpec.describe Tools::TraceEvent do
   end
 
   it "says when the plan does not charge the metric" do
-    stub_trace(charges: [])
+    stub_trace(charges: [], plan: { "charges" => [{ "billable_metric_code" => "storage" }] })
 
     expect(text_of(trace)).to include("plan has no charge on this metric")
+  end
+
+  it "says when the metric is missing from usage although the plan may charge it" do
+    stub_trace(charges: [], plan: { "charges" => [{ "billable_metric_code" => "api_calls" }] })
+    expect(trace.structured_content[:usage_check]).to include(status: "not_in_usage")
+
+    stub_trace(charges: [])
+    expect(text_of(trace)).to include("does not appear in the subscription's current usage")
   end
 
   it "does not check usage for an event outside the current period" do

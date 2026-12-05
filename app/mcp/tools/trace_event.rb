@@ -8,6 +8,8 @@ module Tools
              "so this cannot prove that this one event was counted."
 
     NOT_CHARGED = "The subscription's plan has no charge on this metric, so the event is stored but not billed."
+    NOT_IN_USAGE = "The metric does not appear in the subscription's current usage, so this event does not seem " \
+                   "to be billed yet. Check the plan's charges and the metric's filters."
     NO_UNITS = "Current usage shows 0 units for this metric, so this event does not seem to be counted. Check the " \
                "metric's filters and the property it aggregates against the event's properties."
 
@@ -55,13 +57,19 @@ module Tools
         subscription = lago.subscription(event["external_subscription_id"])
         usage = lago.current_usage(external_customer_id: subscription.fetch("external_customer_id"),
                                    external_subscription_id: event["external_subscription_id"])
-        compare(event, usage)
+        compare(event, usage, plan_metric_codes(subscription))
       rescue *USAGE_UNAVAILABLE => e
         { status: "unchecked", summary: "Usage could not be checked: no active subscription " \
                                         "#{event["external_subscription_id"]} or no usage from Lago (#{e.message})" }
       end
 
-      def compare(event, usage)
+      # The metric codes the plan charges, or nil when Lago did not include the plan's charges.
+      def plan_metric_codes(subscription)
+        charges = subscription.dig("plan", "charges")
+        charges&.pluck("billable_metric_code")
+      end
+
+      def compare(event, usage, plan_codes)
         period = "#{Formatting.date(usage["from_datetime"])} to #{Formatting.date(usage["to_datetime"])}"
         unless in_period?(event["timestamp"], usage)
           return { status: "outside_period", summary: "The event's timestamp is outside the current period " \
@@ -69,10 +77,16 @@ module Tools
         end
 
         charge = Array(usage["charges_usage"]).find { |entry| entry.dig("billable_metric", "code") == event["code"] }
-        return { status: "not_charged", summary: NOT_CHARGED } unless charge
+        return missing_from_usage(event, plan_codes) unless charge
         return { status: "no_units", summary: NO_UNITS } if charge["units"].to_d.zero?
 
         usage_found(charge, usage["currency"], period)
+      end
+
+      def missing_from_usage(event, plan_codes)
+        return { status: "not_charged", summary: NOT_CHARGED } if plan_codes&.exclude?(event["code"])
+
+        { status: "not_in_usage", summary: NOT_IN_USAGE }
       end
 
       def usage_found(charge, currency, period)
