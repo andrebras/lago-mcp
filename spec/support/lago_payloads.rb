@@ -2,6 +2,27 @@
 
 # Minimal Lago API objects, shaped like https://getlago.com/docs/api-reference responses.
 module LagoPayloads
+  INVOICE_DEFAULTS = {
+    "lago_id" => "3c903c90-3c90-3c90-3c90-3c903c903c90",
+    "number" => "ACM-202611-001",
+    "invoice_type" => "subscription",
+    "status" => "finalized",
+    "payment_status" => "succeeded",
+    "payment_overdue" => false,
+    "issuing_date" => "2026-11-01",
+    "payment_due_date" => "2026-11-15",
+    "currency" => "EUR",
+    "coupons_amount_cents" => 0,
+    "credit_notes_amount_cents" => 0,
+    "prepaid_credit_amount_cents" => 0,
+    "sub_total_excluding_taxes_amount_cents" => 10_000,
+    "taxes_amount_cents" => 2_300,
+    "total_amount_cents" => 12_300,
+    "customer" => { "external_id" => "acme", "name" => "Acme Inc" },
+    "fees" => [],
+    "applied_taxes" => []
+  }.freeze
+
   def customer_payload(**overrides)
     {
       "lago_id" => "1a901a90-1a90-1a90-1a90-1a901a901a90",
@@ -30,26 +51,7 @@ module LagoPayloads
   end
 
   def invoice_payload(**overrides)
-    {
-      "lago_id" => "3c903c90-3c90-3c90-3c90-3c903c903c90",
-      "number" => "ACM-202611-001",
-      "invoice_type" => "subscription",
-      "status" => "finalized",
-      "payment_status" => "succeeded",
-      "payment_overdue" => false,
-      "issuing_date" => "2026-11-01",
-      "payment_due_date" => "2026-11-15",
-      "currency" => "EUR",
-      "coupons_amount_cents" => 0,
-      "credit_notes_amount_cents" => 0,
-      "prepaid_credit_amount_cents" => 0,
-      "sub_total_excluding_taxes_amount_cents" => 10_000,
-      "taxes_amount_cents" => 2_300,
-      "total_amount_cents" => 12_300,
-      "customer" => { "external_id" => "acme", "name" => "Acme Inc" },
-      "fees" => [],
-      "applied_taxes" => []
-    }.merge(overrides.stringify_keys)
+    INVOICE_DEFAULTS.merge(overrides.stringify_keys)
   end
 
   def fee_payload(name:, type:, units:, amount_cents:)
