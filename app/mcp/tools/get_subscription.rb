@@ -3,7 +3,7 @@
 module Tools
   # One subscription in full: plan, lifecycle dates, trial, pending plan change and current billing period.
   class GetSubscription < BaseTool
-    STATUSES = %w[active pending terminated canceled].freeze
+    STATUSES = %w[active pending terminated canceled incomplete].freeze
 
     read_only "Get subscription"
     description <<~TEXT.squish
