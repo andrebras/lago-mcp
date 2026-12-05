@@ -55,26 +55,35 @@ class McpServerFactory
     with, and call apply_change only after they explicitly confirm that exact change.
   TEXT
 
-  # principal: who is calling, recorded in the audit log ("stdio", "http-token", later the signed-in user).
-  # groups: tool group names (see ToolGroups); per-user sign-in will pass the signed-in person's groups.
+  # How the server reaches Lago, and whether write mode is on. Each part defaults to the configuration.
   # comparison: nil, or { lago:, environment: } for the second environment (see .comparison_from_config).
   # write: a WriteMode, or nil when write mode is off.
-  def self.build(principal:, groups: ToolGroups.from_config, client: LagoApi::Client.from_config,
-                 environment: environment_label, comparison: comparison_from_config, write: WriteMode.from_config)
-    if comparison && comparison[:environment] == environment
-      raise ConfigurationError, "LAGO_COMPARE_ENVIRONMENT must differ from LAGO_ENVIRONMENT (both are #{environment})"
-    end
+  Settings = Data.define(:client, :environment, :comparison, :write) do
+    def initialize(client: LagoApi::Client.from_config, environment: McpServerFactory.environment_label,
+                   comparison: McpServerFactory.comparison_from_config, write: WriteMode.from_config)
+      if comparison && comparison[:environment] == environment
+        raise ConfigurationError, "LAGO_COMPARE_ENVIRONMENT must differ from LAGO_ENVIRONMENT (both are #{environment})"
+      end
 
+      super
+    end
+  end
+
+  # principal: who is calling, recorded in the audit log ("stdio", "http-token", later the signed-in user).
+  # groups: tool group names (see ToolGroups); per-user sign-in will pass the signed-in person's groups.
+  # settings: client:, environment:, comparison: and write: (see Settings), each optional.
+  def self.build(principal:, groups: ToolGroups.from_config, **settings)
+    settings = Settings.new(**settings)
     MCP::Server.new(
       name: "lago-mcp",
-      title: write ? "Lago (write mode)" : "Lago (read-only)",
+      title: settings.write ? "Lago (write mode)" : "Lago (read-only)",
       version: LagoMcp::VERSION,
-      instructions: instructions(environment, write),
-      tools: tools(comparison, write, groups),
+      instructions: instructions(settings.environment, settings.write),
+      tools: tools(settings.comparison, settings.write, groups),
       resources: RESOURCES,
       resource_templates: RESOURCE_TEMPLATES,
       prompts: PROMPTS,
-      server_context: { lago: client, environment:, principal:, comparison: }.merge(write_context(write))
+      server_context: server_context(principal, settings)
     )
   end
 
@@ -89,6 +98,11 @@ class McpServerFactory
     return "Read-only. #{INSTRUCTIONS} Nothing here can change billing data." unless write
 
     "[#{environment}] write mode. #{INSTRUCTIONS} #{WRITE_INSTRUCTIONS}"
+  end
+
+  def self.server_context(principal, settings)
+    { lago: settings.client, environment: settings.environment, principal:, comparison: settings.comparison }
+      .merge(write_context(settings.write))
   end
 
   def self.write_context(write)
