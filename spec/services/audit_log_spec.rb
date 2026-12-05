@@ -27,4 +27,13 @@ RSpec.describe AuditLog do
       expect(JSON.parse(line)["arguments"]).to eq("query" => "[redacted]", "limit" => 5)
     end
   end
+
+  it "names resource reads with their own event" do
+    described_class.record(entry.except(:tool).merge(resource: "catalog"), event: described_class::RESOURCE_EVENT,
+                                                                           logger:)
+
+    expect(logger).to have_received(:info) do |line|
+      expect(JSON.parse(line)).to include("event" => "mcp.resource_read", "resource" => "catalog")
+    end
+  end
 end
