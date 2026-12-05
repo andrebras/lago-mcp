@@ -189,4 +189,4 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Change
 
 ## License
 
-No license has been chosen yet, so all rights are reserved for now.
+Released under the [MIT License](LICENSE).
