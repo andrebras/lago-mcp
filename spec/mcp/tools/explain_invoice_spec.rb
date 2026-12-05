@@ -15,7 +15,7 @@ RSpec.describe Tools::ExplainInvoice do
   end
 
   it "explains an invoice found by its Lago ID" do
-    stub_lago("invoices/#{invoice['lago_id']}", body: { invoice: })
+    stub_lago("invoices/#{invoice["lago_id"]}", body: { invoice: })
 
     text = text_of(call_tool(described_class, invoice: invoice["lago_id"]))
 
@@ -27,7 +27,7 @@ RSpec.describe Tools::ExplainInvoice do
 
   it "finds an invoice by its number" do
     stub_lago("invoices", query: hash_including("search_term" => "ACM-202611-001"), body: { invoices: [invoice] })
-    stub_lago("invoices/#{invoice['lago_id']}", body: { invoice: })
+    stub_lago("invoices/#{invoice["lago_id"]}", body: { invoice: })
 
     response = call_tool(described_class, invoice: "ACM-202611-001")
 
