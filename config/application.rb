@@ -33,5 +33,10 @@ module LagoMcp
     # HTTP transport. Disabled unless a bearer token is configured.
     config.x.mcp.http_token = ENV.fetch("MCP_HTTP_TOKEN", nil)
     config.x.mcp.allowed_hosts = ENV.fetch("MCP_ALLOWED_HOSTS", "").split(",").map(&:strip).reject(&:empty?)
+
+    # Write tools. Off unless LAGO_MCP_WRITE is exactly "true"; then LAGO_MCP_WRITE_SECRET, which signs
+    # confirmation tokens, is required (see WriteMode).
+    config.x.mcp.write_enabled = ENV.fetch("LAGO_MCP_WRITE", "false") == "true"
+    config.x.mcp.write_secret = ENV.fetch("LAGO_MCP_WRITE_SECRET", nil)
   end
 end

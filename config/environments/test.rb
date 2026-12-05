@@ -17,4 +17,6 @@ Rails.application.configure do
   config.x.lago_compare.environment = nil
   config.x.mcp.http_token = "test-http-token"
   config.x.mcp.allowed_hosts = ["www.example.com"]
+  config.x.mcp.write_enabled = false
+  config.x.mcp.write_secret = "test-write-secret-that-is-long-enough"
 end

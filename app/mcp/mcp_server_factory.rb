@@ -2,6 +2,7 @@
 
 # Builds the MCP server: the read-only Lago tools, bound to one Lago environment and one caller.
 # An optional comparison environment (LAGO_COMPARE_*) adds the diff_environments tool, and only that tool reads it.
+# In write mode (LAGO_MCP_WRITE=true) it also offers the write tools and apply_change.
 class McpServerFactory
   # Raised at startup when required configuration is missing.
   class ConfigurationError < StandardError; end
@@ -24,28 +25,56 @@ class McpServerFactory
   ].freeze
 
   INSTRUCTIONS = <<~TEXT.squish
-    Read-only access to Lago billing data for one environment, shown at the start of every answer
+    Access to Lago billing data for one environment, shown at the start of every answer
     (for example [PROD]). Start with find_customer when you only know a name or email. Amounts are in the
-    invoice or plan currency. Nothing here can change billing data. When diff_environments is offered, it also
-    reads the pricing catalog of a second environment, named in its answer.
+    invoice or plan currency. When diff_environments is offered, it also reads the pricing catalog of a second
+    environment, named in its answer.
+  TEXT
+
+  # Tools that change billing data, offered only in write mode. Each one previews; apply_change writes.
+  WRITE_TOOLS = [].freeze
+
+  WRITE_INSTRUCTIONS = <<~TEXT.squish
+    Write mode is on. Tools that are not marked read-only only preview a change and return a confirmation
+    token; nothing changes until apply_change is called with it. Show every preview to the person you work
+    with, and call apply_change only after they explicitly confirm that exact change.
   TEXT
 
   # principal: who is calling, recorded in the audit log ("stdio", "http-token", later the signed-in user).
   # comparison: nil, or { lago:, environment: } for the second environment (see .comparison_from_config).
+  # write: a WriteMode, or nil when write mode is off.
   def self.build(principal:, client: LagoApi::Client.from_config, environment: environment_label,
-                 comparison: comparison_from_config)
+                 comparison: comparison_from_config, write: WriteMode.from_config)
     if comparison && comparison[:environment] == environment
       raise ConfigurationError, "LAGO_COMPARE_ENVIRONMENT must differ from LAGO_ENVIRONMENT (both are #{environment})"
     end
 
     MCP::Server.new(
       name: "lago-mcp",
-      title: "Lago (read-only)",
+      title: write ? "Lago (write mode)" : "Lago (read-only)",
       version: LagoMcp::VERSION,
-      instructions: INSTRUCTIONS,
-      tools: comparison ? TOOLS + [Tools::DiffEnvironments] : TOOLS,
-      server_context: { lago: client, environment:, principal:, comparison: }
+      instructions: instructions(environment, write),
+      tools: tools(comparison, write),
+      server_context: { lago: client, environment:, principal:, comparison: }.merge(write_context(write))
     )
+  end
+
+  # The read tools, diff_environments when a comparison environment is set, and the write tools only in write mode.
+  def self.tools(comparison, write)
+    tools = comparison ? TOOLS + [Tools::DiffEnvironments] : TOOLS
+    write ? tools + write.tools + [Tools::ApplyChange] : tools
+  end
+
+  def self.instructions(environment, write)
+    return "Read-only. #{INSTRUCTIONS} Nothing here can change billing data." unless write
+
+    "[#{environment}] write mode. #{INSTRUCTIONS} #{WRITE_INSTRUCTIONS}"
+  end
+
+  def self.write_context(write)
+    return {} unless write
+
+    { write: write.client, tokens: write.tokens, write_tools: write.tools }
   end
 
   def self.environment_label(config = Rails.configuration.x.lago)
