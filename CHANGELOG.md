@@ -50,4 +50,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   tell the model which read-only tools to call and how to present the answer.
 - `find_customer` and `list_subscriptions` take an optional `cursor` and return `next_cursor`, so programs can page
   through results.
+- Tool groups by role (`support`, `finance`, `developer`, `all`), chosen with `LAGO_MCP_TOOL_GROUPS` (default `all`).
+  An unknown group stops the server at startup. Write tools are not governed by groups.
 - CI: RSpec with coverage, RuboCop, Brakeman, bundler-audit, gitleaks, CodeQL and a Docker build.

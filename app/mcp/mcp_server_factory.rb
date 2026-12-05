@@ -2,7 +2,8 @@
 
 # Builds the MCP server: the read-only Lago tools, bound to one Lago environment and one caller.
 # An optional comparison environment (LAGO_COMPARE_*) adds the diff_environments tool, and only that tool reads it.
-# In write mode (LAGO_MCP_WRITE=true) it also offers the write tools and apply_change.
+# Tool groups (LAGO_MCP_TOOL_GROUPS, see ToolGroups) narrow the read tools to what a role needs.
+# In write mode (LAGO_MCP_WRITE=true) it also offers the write tools and apply_change, whatever the groups.
 class McpServerFactory
   # Raised at startup when required configuration is missing.
   class ConfigurationError < StandardError; end
@@ -54,31 +55,42 @@ class McpServerFactory
     with, and call apply_change only after they explicitly confirm that exact change.
   TEXT
 
-  # principal: who is calling, recorded in the audit log ("stdio", "http-token", later the signed-in user).
+  # How the server reaches Lago, and whether write mode is on. Each part defaults to the configuration.
   # comparison: nil, or { lago:, environment: } for the second environment (see .comparison_from_config).
   # write: a WriteMode, or nil when write mode is off.
-  def self.build(principal:, client: LagoApi::Client.from_config, environment: environment_label,
-                 comparison: comparison_from_config, write: WriteMode.from_config)
-    if comparison && comparison[:environment] == environment
-      raise ConfigurationError, "LAGO_COMPARE_ENVIRONMENT must differ from LAGO_ENVIRONMENT (both are #{environment})"
-    end
+  Settings = Data.define(:client, :environment, :comparison, :write) do
+    def initialize(client: LagoApi::Client.from_config, environment: McpServerFactory.environment_label,
+                   comparison: McpServerFactory.comparison_from_config, write: WriteMode.from_config)
+      if comparison && comparison[:environment] == environment
+        raise ConfigurationError, "LAGO_COMPARE_ENVIRONMENT must differ from LAGO_ENVIRONMENT (both are #{environment})"
+      end
 
+      super
+    end
+  end
+
+  # principal: who is calling, recorded in the audit log ("stdio", "http-token", later the signed-in user).
+  # groups: tool group names (see ToolGroups); per-user sign-in will pass the signed-in person's groups.
+  # settings: client:, environment:, comparison: and write: (see Settings), each optional.
+  def self.build(principal:, groups: ToolGroups.from_config, **settings)
+    settings = Settings.new(**settings)
     MCP::Server.new(
       name: "lago-mcp",
-      title: write ? "Lago (write mode)" : "Lago (read-only)",
+      title: settings.write ? "Lago (write mode)" : "Lago (read-only)",
       version: LagoMcp::VERSION,
-      instructions: instructions(environment, write),
-      tools: tools(comparison, write),
+      instructions: instructions(settings.environment, settings.write),
+      tools: tools(settings.comparison, settings.write, groups),
       resources: RESOURCES,
       resource_templates: RESOURCE_TEMPLATES,
       prompts: PROMPTS,
-      server_context: { lago: client, environment:, principal:, comparison: }.merge(write_context(write))
+      server_context: server_context(principal, settings)
     )
   end
 
-  # The read tools, diff_environments when a comparison environment is set, and the write tools only in write mode.
-  def self.tools(comparison, write)
-    tools = comparison ? TOOLS + [Tools::DiffEnvironments] : TOOLS
+  # The read tools of the given groups (diff_environments too when a comparison environment is set), then the
+  # write tools only in write mode. Groups never filter the write tools: write mode alone decides.
+  def self.tools(comparison, write, groups)
+    tools = ToolGroups.filter(comparison ? TOOLS + [Tools::DiffEnvironments] : TOOLS, groups)
     write ? tools + write.tools + [Tools::ApplyChange] : tools
   end
 
@@ -86,6 +98,11 @@ class McpServerFactory
     return "Read-only. #{INSTRUCTIONS} Nothing here can change billing data." unless write
 
     "[#{environment}] write mode. #{INSTRUCTIONS} #{WRITE_INSTRUCTIONS}"
+  end
+
+  def self.server_context(principal, settings)
+    { lago: settings.client, environment: settings.environment, principal:, comparison: settings.comparison }
+      .merge(write_context(settings.write))
   end
 
   def self.write_context(write)

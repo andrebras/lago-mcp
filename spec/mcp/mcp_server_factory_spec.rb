@@ -24,6 +24,14 @@ RSpec.describe McpServerFactory do
     expect(names).to include("diff_environments")
   end
 
+  it "offers only the tools of the given groups" do
+    support = described_class.build(principal: "rspec", groups: ["support"], client: lago_client)
+    names = support.handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }).dig(:result, :tools).pluck(:name)
+
+    expect(names).to include("customer_overview")
+    expect(names).not_to include("revenue_report")
+  end
+
   it "refuses a comparison environment with the same label" do
     expect { described_class.build(principal: "rspec", client: lago_client, comparison: { environment: "TEST" }) }
       .to raise_error(McpServerFactory::ConfigurationError, /must differ/)
@@ -60,6 +68,14 @@ RSpec.describe McpServerFactory do
 
         expect(write_tools.size).to eq(2)
         expect(write_tools.pluck(:annotations)).to all(include(readOnlyHint: false))
+      end
+
+      it "offers the write tools whatever the tool groups" do
+        support = described_class.build(principal: "rspec", groups: ["support"], client: lago_client, write: write_mode)
+        names = support.handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }).dig(:result, :tools).pluck(:name)
+
+        expect(names).to include("fake_write", "apply_change")
+        expect(names).not_to include("revenue_report")
       end
 
       it "shows write mode in the title and the instructions" do

@@ -202,6 +202,7 @@ All configuration comes from environment variables.
 | `LAGO_COMPARE_API_KEY` | no | | API key of a second, comparison Lago environment. Setting it adds the `diff_environments` tool; without it the tool is not offered at all. Give this key read access only where your Lago plan allows. |
 | `LAGO_COMPARE_ENVIRONMENT` | with `LAGO_COMPARE_API_KEY` | | Label of the comparison environment, for example `prod`. Must differ from `LAGO_ENVIRONMENT`. |
 | `LAGO_COMPARE_API_URL` | no | `LAGO_API_URL` | API URL of the comparison environment, when it lives in another region or on another host. |
+| `LAGO_MCP_TOOL_GROUPS` | no | `all` | Comma-separated tool groups to offer: `support`, `finance`, `developer`, `all` (see [Tool groups](#tool-groups)). An unknown group stops the server at startup. |
 | `MCP_HTTP_TOKEN` | for HTTP | | Bearer token for the HTTP transport: a shared secret that clients send in the `Authorization` header. Without it, `/mcp` answers `503`. |
 | `MCP_ALLOWED_HOSTS` | for HTTP | loopback only | Comma-separated host names the HTTP server answers to, for example `lago-mcp.example.com`. |
 | `LAGO_MCP_WRITE` | no | `false` | `true` turns on the [write tools](#write-tools). Any other value keeps them off. |
@@ -211,6 +212,22 @@ All configuration comes from environment variables.
 
 One running server talks to one Lago environment. Run one server per environment. The only exception is the
 optional comparison environment, which only `diff_environments` reads, to compare the pricing catalogs.
+
+### Tool groups
+
+A tool group is the set of read-only tools one kind of user needs. A server offers the tools of every group in
+`LAGO_MCP_TOOL_GROUPS`; the mapping lives in one place, [`app/mcp/tool_groups.rb`](app/mcp/tool_groups.rb).
+
+| Group | Tools |
+|---|---|
+| `support` | `find_customer`, `customer_overview`, `customer_timeline`, `explain_invoice`, `list_subscriptions`, `get_subscription`, `current_usage`, `upcoming_invoice`, `plan_catalog` |
+| `finance` | `find_customer`, `customer_overview`, `explain_invoice`, `revenue_report`, `receivables`, `credits_and_liabilities`, `period_close`, `billing_health`, `plan_catalog` |
+| `developer`, `all` | Every read-only tool, including `diff_environments` when it is configured. |
+
+Groups also name planned tools (for example `invoice_links`); each appears in its groups once it exists.
+Groups only narrow the read-only tools: write tools are not part of any group, and only write mode
+(`LAGO_MCP_WRITE`) decides whether they are offered. The groups apply to the whole server for now (stdio and the
+shared HTTP token); per-user sign-in will pass each person's groups.
 
 ## Running the HTTP server
 
@@ -335,7 +352,8 @@ bin/lago-mcp            stdio transport
 1. Create `app/mcp/tools/your_tool.rb`, inheriting from `Tools::BaseTool`. Call `read_only "Title"`, write a
    `description` that tells the model *when* to use the tool, and define `input_schema`.
 2. Implement `self.execute(lago:, **arguments)` (private) and return a `ToolResult` with `text` and `data`.
-3. Add the tool to `McpServerFactory::TOOLS`.
+3. Add the tool to `McpServerFactory::TOOLS`, and its name to the `support` or `finance` group in
+   `ToolGroups` if those users need it (`developer` and `all` get every tool).
 4. Add a spec in `spec/mcp/tools/` that stubs the Lago calls it makes.
 
 If the tool needs a Lago call the client does not have yet, add a method to the matching module in
@@ -352,7 +370,6 @@ tool to `McpServerFactory::WRITE_TOOLS`, and assert in its spec that the preview
 
 - **Hosted mode with per-user sign-in:** OAuth (the standard sign-in protocol MCP clients use) replacing the shared
   token, so people can add lago-mcp as a custom connector in Claude without installing anything.
-- **Tool groups:** smaller tool sets for different kinds of users, so each person only sees the tools they need.
 - **More read tools:** revenue and receivables reports.
 - **Write tools:** the preview-then-confirm framework is in place (off by default, see [Write tools](#write-tools)).
 
