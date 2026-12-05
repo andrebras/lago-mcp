@@ -36,6 +36,11 @@ module LagoApi
       get("subscriptions", external_customer_id:, plan_code:, status:, per_page:).fetch("subscriptions")
     end
 
+    # Lago looks up active subscriptions unless a status is given (one external ID can have several terminated ones).
+    def subscription(external_id, status: nil)
+      get("subscriptions/#{escape(external_id)}", status:).fetch("subscription")
+    end
+
     def invoice(lago_id)
       get("invoices/#{escape(lago_id)}").fetch("invoice")
     end
