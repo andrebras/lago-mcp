@@ -5,7 +5,7 @@ require "faraday/retry"
 
 module LagoApi
   # The HTTP side of LagoApi::Client: the Faraday connection, error translation and path escaping.
-  # Private helpers only; every public, read-only method stays in the client itself.
+  # Private helpers only; the public, read-only methods live in LagoApi::Endpoints.
   module HttpPlumbing
     RETRY_STATUSES = [429, 500, 502, 503, 504].freeze
 

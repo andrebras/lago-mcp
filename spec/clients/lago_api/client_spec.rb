@@ -6,14 +6,46 @@ RSpec.describe LagoApi::Client do
   subject(:client) { lago_client }
 
   describe "read-only guarantee" do
-    it "exposes no method that could change billing data" do
-      expect(described_class.public_instance_methods(false)).to contain_exactly(
-        :customer, :customers, :subscriptions, :subscription, :invoice, :invoices, :credit_notes, :current_usage,
-        :projected_usage,
-        :wallets, :applied_coupons, :activity_logs, :plans, :add_ons, :coupons, :billable_metrics, :taxes,
-        :mrr, :gross_revenue, :invoiced_usage,
-        :overdue_balance, :invoice_collection
-      )
+    let(:read_methods) do
+      %i[
+        customer customers current_usage projected_usage
+        subscriptions subscription
+        invoice invoices credit_notes
+        wallets applied_coupons
+        activity_logs
+        plans add_ons coupons billable_metrics taxes
+        mrr gross_revenue invoiced_usage overdue_balance invoice_collection
+      ]
+    end
+
+    # Every public method defined by the client or by a module only the client includes (anything Object does not
+    # already have in its ancestry). Asking each module, rather than subtracting Object's method names, also
+    # catches a client method that reuses an Object method name.
+    def self.exposed_methods
+      (described_class.ancestors - Object.ancestors).flat_map { |mod| mod.public_instance_methods(false) }.uniq
+    end
+
+    it "exposes no method beyond the listed read methods, whichever module defines it" do
+      expect(self.class.exposed_methods).to match_array(read_methods)
+    end
+
+    # Calls each public method, with 1 for every required argument, against a stub that accepts any HTTP verb and
+    # records the verbs it receives. The stub body is empty, so the method's own fetch raises KeyError after the
+    # request; any other error (bad arguments, a request that was never sent) fails the example.
+    exposed_methods.each do |name|
+      it "sends only GET requests from ##{name}" do
+        verbs = []
+        stub_request(:any, %r{\Ahttps://lago\.test/}).to_return do |request|
+          verbs << request.method
+          { body: "{}", headers: { "Content-Type" => "application/json" } }
+        end
+        arguments = client.method(name).parameters
+        positional_count = arguments.count { |type, _| type == :req }
+        keywords = arguments.filter_map { |type, key| [key, 1] if type == :keyreq }.to_h
+
+        expect { client.public_send(name, *Array.new(positional_count, 1), **keywords) }.to raise_error(KeyError)
+        expect(verbs.uniq).to eq([:get]) # at least one request, and every one a GET
+      end
     end
   end
 
