@@ -300,7 +300,7 @@ sensitive: whoever holds it can update the customer's details and top up their w
 That is why it is offered only in write mode, is marked as not read-only and destructive (so MCP clients that
 ask before such tools will ask), and needs an API key with write permission on customers. Every call is
 written to the audit log with the customer ID; the link itself is never logged. Share a portal link only with
-the customer it belongs to.
+the customer it belongs to. Lago says the link expires after 12 hours.
 
 Limits to know about:
 

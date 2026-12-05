@@ -24,9 +24,12 @@ RSpec.describe Tools::CustomerPortalLink do
     expect(described_class.annotations.to_h).to include(readOnlyHint: false, destructiveHint: true)
   end
 
-  it "reports a key without write permission as a tool error" do
+  it "reports a key without write permission as a tool error, audited as a request only" do
     stub_lago("customers/acme/portal_url", status: 403, body: {})
+    allow(AuditLog).to receive(:record)
 
     expect(call_tool(described_class, external_customer_id: "acme").error?).to be(true)
+    expect(AuditLog).to have_received(:record).with(hash_including(phase: "link_requested", outcome: "error"),
+                                                    redact: [])
   end
 end

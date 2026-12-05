@@ -9,7 +9,7 @@ module Tools
   class CustomerPortalLink < BaseTool
     WARNING = "Sensitive link: whoever holds it can open this customer's Lago portal without signing in, update " \
               "the customer's details and top up their wallets. Share it only with the customer, through a channel " \
-              "you trust, and do not paste it anywhere else. Lago does not document whether it expires."
+              "you trust, and do not paste it anywhere else. Lago says the link expires after 12 hours."
 
     title "Customer portal link"
     annotations(title: "Customer portal link", read_only_hint: false, destructive_hint: true, idempotent_hint: true,
@@ -30,10 +30,13 @@ module Tools
     class << self
       private
 
-      # Marks the audit line as a link issuance; the line holds the customer ID, never the link.
+      # Marks the audit line as a link request, and as an issuance once Lago returned the link. The line holds
+      # the customer ID, never the link.
       def result_for(server_context, arguments, details)
+        details[:phase] = "link_requested"
+        result = super
         details[:phase] = "link_issued"
-        super
+        result
       end
 
       def execute(lago:, external_customer_id:)
