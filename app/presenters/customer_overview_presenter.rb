@@ -7,7 +7,7 @@ class CustomerOverviewPresenter
   end
 
   def to_text
-    [header, subscriptions, wallets, coupons, unpaid, recent_invoices].join("\n\n")
+    [header, subscriptions, current_usage, wallets, coupons, unpaid, recent_invoices].join("\n\n")
   end
 
   private
@@ -28,6 +28,26 @@ class CustomerOverviewPresenter
         "started #{Formatting.date(sub["started_at"] || sub["subscription_at"])}#{ending} " \
         "(external_id: #{sub["external_id"]})"
     end
+  end
+
+  def current_usage
+    usage = snapshot[:current_usage]
+    title = "Current usage this billing period (before tax#{usage_cap_note(usage)})"
+    section(title, usage[:entries]) do |entry|
+      "#{entry[:external_subscription_id]}: #{usage_amount(entry[:usage])}"
+    end
+  end
+
+  def usage_cap_note(usage)
+    shown = usage[:entries].size
+    shown < usage[:active_subscriptions] ? ", shown for #{shown} of #{usage[:active_subscriptions]} subscriptions" : ""
+  end
+
+  def usage_amount(usage)
+    return "usage unavailable" if usage.nil?
+
+    "#{Formatting.money(usage["amount_cents"], usage["currency"])} " \
+      "(#{Formatting.date(usage["from_datetime"])} to #{Formatting.date(usage["to_datetime"])})"
   end
 
   def wallets
