@@ -70,6 +70,14 @@ RSpec.describe McpServerFactory do
         expect(write_tools.pluck(:annotations)).to all(include(readOnlyHint: false))
       end
 
+      it "offers the write tools whatever the tool groups" do
+        support = described_class.build(principal: "rspec", groups: ["support"], client: lago_client, write: write_mode)
+        names = support.handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }).dig(:result, :tools).pluck(:name)
+
+        expect(names).to include("fake_write", "apply_change")
+        expect(names).not_to include("revenue_report")
+      end
+
       it "shows write mode in the title and the instructions" do
         expect(server.title).to eq("Lago (write mode)")
         expect(server.instructions).to start_with("[TEST] write mode.").and include("explicitly confirm")
