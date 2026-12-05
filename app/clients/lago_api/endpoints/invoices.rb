@@ -27,6 +27,12 @@ module LagoApi
         filters = { issuing_date_from:, issuing_date_to:, external_customer_id: }
         get_pages("credit_notes", "credit_notes", filters, max_pages)
       end
+
+      # Paged list for organization-wide reports; reads at most max_pages pages of Client::MAX_PER_PAGE records.
+      # Dates are YYYY-MM-DD and filter on the invoice's issuing date.
+      def invoice_pages(max_pages:, status: nil, issuing_date_from: nil, issuing_date_to: nil)
+        get_pages("invoices", "invoices", { status:, issuing_date_from:, issuing_date_to: }, max_pages)
+      end
     end
   end
 end
