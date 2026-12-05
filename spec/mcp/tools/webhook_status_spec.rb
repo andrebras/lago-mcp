@@ -31,10 +31,14 @@ RSpec.describe Tools::WebhookStatus do
     expect(response.structured_content[:delivery_attempts]).to be_nil
   end
 
-  it "hides a URL that does not parse" do
-    stub_lago("webhook_endpoints", body: { webhook_endpoints: [{ "webhook_url" => "https://exa mple.test" }] })
+  it "hides a URL that does not parse, or has no host" do
+    stub_lago("webhook_endpoints", body: { webhook_endpoints: [{ "webhook_url" => "https://exa mple.test" },
+                                                               { "webhook_url" => "hooks.acme.test/T0/secret" }] })
 
-    expect(text_of(call_tool(described_class))).to include("(URL not shown: it could not be read safely)")
+    text = text_of(call_tool(described_class))
+
+    expect(text.scan("(URL not shown: it could not be read safely)").size).to eq(2)
+    expect(text).not_to include("secret")
   end
 
   it "says when no endpoint is configured" do
