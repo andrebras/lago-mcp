@@ -44,6 +44,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `period_close` | "What did we invoice in November, with taxes per rate and credit notes, to reconcile with the books?" (finalized invoices only; reads at most 1,000 invoices and says when it stops) |
 | `metric_catalog` | "What does the `api_calls` metric count, and which property does it sum?" (aggregation, filters, rounding, recurring; up to 100 metrics) |
 | `webhook_status` | "Where does Lago send webhooks, and which events does each endpoint get?" (URLs shown as scheme and host only; Lago has no API for delivery attempts) |
+| `invoice_links` | "Send me the PDF of this invoice." (PDF, e-invoicing XML and Lago app links by Lago invoice ID; no customer portal or payment link, because Lago needs write access for those) |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
@@ -222,11 +223,11 @@ A tool group is the set of read-only tools one kind of user needs. A server offe
 
 | Group | Tools |
 |---|---|
-| `support` | `find_customer`, `customer_overview`, `customer_timeline`, `explain_invoice`, `list_subscriptions`, `get_subscription`, `current_usage`, `upcoming_invoice`, `plan_catalog` |
+| `support` | `find_customer`, `customer_overview`, `customer_timeline`, `explain_invoice`, `list_subscriptions`, `get_subscription`, `current_usage`, `upcoming_invoice`, `plan_catalog`, `invoice_links` |
 | `finance` | `find_customer`, `customer_overview`, `explain_invoice`, `revenue_report`, `receivables`, `credits_and_liabilities`, `period_close`, `billing_health`, `plan_catalog` |
 | `developer`, `all` | Every read-only tool, including `diff_environments` when it is configured. |
 
-Groups also name planned tools (for example `invoice_links`); each appears in its groups once it exists.
+A group may also name a tool that is not registered yet; it appears in its groups once it exists.
 Groups only narrow the read-only tools: write tools are not part of any group, and only write mode
 (`LAGO_MCP_WRITE`) decides whether they are offered. The groups apply to the whole server for now (stdio and the
 shared HTTP token); per-user sign-in will pass each person's groups.

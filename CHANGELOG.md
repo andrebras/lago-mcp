@@ -39,6 +39,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   and whether units carry over to the next period), up to 100 metrics.
 - `webhook_status` tool: the configured webhook endpoints (URL scheme and host only, signature
   algorithm, event types). Lago has no API for delivery attempts, and the answer says so.
+- `invoice_links` tool: an invoice's PDF, e-invoicing XML and Lago app links. It leaves out the customer portal link
+  (the portal lets its holder change customer details and top up wallets), the payment link and PDF generation, which
+  all need write access in Lago.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
