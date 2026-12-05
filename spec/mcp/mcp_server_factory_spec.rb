@@ -33,6 +33,13 @@ RSpec.describe McpServerFactory do
     expect(names).not_to include("revenue_report")
   end
 
+  it "offers only the prompts whose tools the groups offer" do
+    finance = described_class.build(principal: "rspec", groups: ["finance"], client: lago_client)
+    names = finance.handle({ jsonrpc: "2.0", id: 1, method: "prompts/list" }).dig(:result, :prompts).pluck(:name)
+
+    expect(names).to contain_exactly("explain_charge", "weekly_billing_health")
+  end
+
   it "refuses a comparison environment with the same label" do
     expect { described_class.build(principal: "rspec", client: lago_client, comparison: { environment: "TEST" }) }
       .to raise_error(McpServerFactory::ConfigurationError, /must differ/)

@@ -49,4 +49,19 @@ RSpec.describe ToolGroups do
       expect(names_for("all", tools:)).to eq(tools.map(&:tool_name))
     end
   end
+
+  describe ".usable" do
+    it "keeps a prompt only when every tool it always names is offered" do
+      offered = [Tools::BillingHealth, Tools::Receivables]
+
+      expect(described_class.usable(McpServerFactory::PROMPTS, offered)).to eq([Prompts::WeeklyBillingHealth])
+    end
+
+    it "keeps a resource only when the tool it serves is offered" do
+      offered = [Tools::CustomerOverview]
+
+      expect(described_class.usable(McpServerFactory::RESOURCES, offered)).to eq([])
+      expect(described_class.usable(McpServerFactory::RESOURCE_TEMPLATES, offered)).to eq([Resources::Customer])
+    end
+  end
 end

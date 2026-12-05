@@ -49,4 +49,11 @@ module ToolGroups
     allowed = names.flatten
     tools.select { |tool| allowed.include?(tool.tool_name) }
   end
+
+  # The prompts or resources out of `items` whose tools (tools_used) are all among the offered `tools`, so groups
+  # narrow them too: a prompt never asks for a tool the server hides, and a resource never serves one.
+  def usable(items, tools)
+    names = tools.map(&:tool_name)
+    items.select { |item| (item.tools_used - names).empty? }
+  end
 end

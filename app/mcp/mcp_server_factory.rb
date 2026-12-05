@@ -2,7 +2,8 @@
 
 # Builds the MCP server: the read-only Lago tools, bound to one Lago environment and one caller.
 # An optional comparison environment (LAGO_COMPARE_*) adds the diff_environments tool, and only that tool reads it.
-# Tool groups (LAGO_MCP_TOOL_GROUPS, see ToolGroups) narrow the read tools to what a role needs.
+# Tool groups (LAGO_MCP_TOOL_GROUPS, see ToolGroups) narrow the read tools to what a role needs, and the prompts
+# and resources to those whose tools are offered.
 # In write mode (LAGO_MCP_WRITE=true) it also offers the write tools and apply_change, whatever the groups.
 class McpServerFactory
   # Raised at startup when required configuration is missing.
@@ -84,15 +85,16 @@ class McpServerFactory
   # settings: client:, environment:, comparison: and write: (see Settings), each optional.
   def self.build(principal:, groups: ToolGroups.from_config, **settings)
     settings = Settings.new(**settings)
+    offered = tools(settings.comparison, settings.write, groups)
     MCP::Server.new(
       name: "lago-mcp",
       title: settings.write ? "Lago (write mode)" : "Lago (read-only)",
       version: LagoMcp::VERSION,
       instructions: instructions(settings.environment, settings.write),
-      tools: tools(settings.comparison, settings.write, groups),
-      resources: RESOURCES,
-      resource_templates: RESOURCE_TEMPLATES,
-      prompts: PROMPTS,
+      tools: offered,
+      resources: ToolGroups.usable(RESOURCES, offered),
+      resource_templates: ToolGroups.usable(RESOURCE_TEMPLATES, offered),
+      prompts: ToolGroups.usable(PROMPTS, offered),
       server_context: server_context(principal, settings)
     )
   end

@@ -7,8 +7,9 @@ module Prompts
   #
   # Subclasses declare `arguments` and implement `.instructions(args)`, returning the request text.
   class BasePrompt < MCP::Prompt
-    # Tools a prompt always names; a spec checks that each one is registered. Tools it names only "if offered"
-    # (from optional features or open work) are left out.
+    # Tools a prompt always names; a spec checks that each one is registered, and the server offers the prompt
+    # only when all of them are offered (see ToolGroups.usable). Tools it names only "if offered" are left
+    # out.
     def self.tools_used
       []
     end
