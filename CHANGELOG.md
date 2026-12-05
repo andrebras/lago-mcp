@@ -16,6 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   current or projected usage. It is built from read-only calls, not from Lago's invoice preview.
 - `customer_overview` shows the usage accrued so far in the current period for each active subscription (up to 5),
   and says "usage unavailable" for a subscription whose usage Lago could not return.
+- `explain_invoice` groups fees by kind (subscription fees, usage charges, add-ons and so on) and lists the
+  credit notes issued against the invoice.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.

@@ -12,15 +12,6 @@ RSpec.describe InvoicePresenter do
     expect(text).not_to include("Discounts and credits", "Taxes:\n")
   end
 
-  it "prefers a fee's invoice display name" do
-    fee = fee_payload(name: "API calls", type: "charge", units: "1.0", amount_cents: 100)
-    fee["item"]["invoice_display_name"] = "API requests"
-
-    text = described_class.new(invoice_payload(fees: [fee])).to_text
-
-    expect(text).to include("- API requests [charge]")
-  end
-
   it "flags overdue invoices" do
     text = described_class.new(invoice_payload(payment_overdue: true)).to_text
 

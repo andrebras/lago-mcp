@@ -7,8 +7,10 @@ module Tools
 
     read_only "Explain invoice"
     description <<~TEXT.squish
-      Explain one invoice: every fee, discounts and credits applied, taxes, totals and payment status.
-      Accepts the invoice number (as printed on the invoice) or its Lago ID.
+      Explain one invoice: its fees grouped by kind (subscription fees, usage charges, add-ons and so on),
+      discounts and credits applied, taxes, totals, payment status, and the credit notes issued against it
+      (number, reason, credit and refund status, amount). Accepts the invoice number (as printed on the invoice)
+      or its Lago ID.
     TEXT
     input_schema(
       properties: {
@@ -22,8 +24,10 @@ module Tools
 
       def execute(lago:, invoice:)
         found = find(lago, invoice)
+        credit_notes = credit_notes_for(lago, found)
 
-        ToolResult.new(text: InvoicePresenter.new(found).to_text, data: { invoice: found })
+        text = InvoicePresenter.new(found, credit_notes:).to_text
+        ToolResult.new(text:, data: { invoice: found, credit_notes: })
       end
 
       def find(lago, reference)
@@ -34,6 +38,18 @@ module Tools
 
         # List entries can omit fees; the full invoice has them.
         lago.invoice(match.fetch("lago_id"))
+      end
+
+      # Lago filters credit notes by the related invoice number. Matching the invoice's Lago ID as well keeps the
+      # list exact if a Lago version ignores the filter. nil (shown as unavailable) when Lago refuses or fails.
+      def credit_notes_for(lago, invoice)
+        return [] if invoice["number"].blank?
+
+        notes = lago.credit_notes(external_customer_id: invoice.dig("customer", "external_id"),
+                                  invoice_number: invoice["number"])
+        notes.select { |note| note["lago_invoice_id"] == invoice["lago_id"] }
+      rescue LagoApi::Error
+        nil
       end
     end
   end
