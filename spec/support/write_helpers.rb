@@ -45,16 +45,20 @@ module WriteHelpers
     LagoApi::WriteClient.new(api_key: "test-api-key", base_url: LagoHelpers::BASE_URL)
   end
 
+  def estimate_client
+    LagoApi::EstimateClient.new(api_key: "test-api-key", base_url: LagoHelpers::BASE_URL)
+  end
+
   def confirmation_tokens
     ConfirmationToken.new(secret: WRITE_SECRET)
   end
 
   def write_mode(tools: [FakeWriteTool])
-    WriteMode.new(client: write_client, tokens: confirmation_tokens, tools:)
+    WriteMode.new(client: write_client, estimates: estimate_client, tokens: confirmation_tokens, tools:)
   end
 
   def write_tool_context(**overrides)
-    tool_context.merge(write: write_client, tokens: confirmation_tokens,
+    tool_context.merge(write: write_client, estimates: estimate_client, tokens: confirmation_tokens,
                        write_tools: McpServerFactory::WRITE_TOOLS + [FakeWriteTool], **overrides)
   end
 
@@ -69,9 +73,11 @@ module WriteHelpers
     call_write_tool(Tools::ApplyChange, context:, confirmation_token: token)
   end
 
-  # Any request that is not a GET: previews must never make one.
-  def a_write_request
-    a_request(:any, /lago\.test/).with { |request| request.method != :get }
+  # Any request that is not a GET: previews must never make one. `estimate` names the one Lago estimate path
+  # (LagoApi::EstimateClient, POST but stores nothing) a preview may also call.
+  def a_write_request(estimate: nil)
+    allowed = estimate && URI.join(LagoHelpers::BASE_URL, estimate).path
+    a_request(:any, /lago\.test/).with { |request| request.method != :get && request.uri.path != allowed }
   end
 
   def stub_lago_write(method, path, body:, status: 200)

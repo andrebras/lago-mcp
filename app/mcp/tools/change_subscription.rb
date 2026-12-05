@@ -27,7 +27,7 @@ module Tools
     class << self
       private
 
-      def snapshot(lago:, external_id:, action:, plan_code: nil)
+      def snapshot(lago:, external_id:, action:, plan_code: nil, **)
         subscription = lago.subscription(external_id)
         return { subscription: } if action == "terminate"
         raise Refused, "change_plan needs the plan_code of the new plan." if plan_code.blank?

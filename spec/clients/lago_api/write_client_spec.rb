@@ -9,8 +9,36 @@ RSpec.describe LagoApi::WriteClient do
     # Every Lago write lago-mcp can make is listed here. Adding one needs a deliberate change to this list.
     it "exposes exactly the reviewed write endpoints" do
       expect(described_class.public_instance_methods(false)).to contain_exactly(
-        :change_plan, :terminate_subscription
+        :change_plan, :terminate_subscription, :void_invoice, :retry_invoice_payment, :create_credit_note
       )
+    end
+  end
+
+  describe "invoice endpoints" do
+    it "voids an invoice without a body, so Lago creates no credit note" do
+      stub = stub_lago_write(:post, "invoices/inv-1/void", body: { invoice: invoice_payload(status: "voided") })
+             .with { |request| request.body.blank? }
+
+      expect(client.void_invoice("inv-1")).to include("status" => "voided")
+      expect(stub).to have_been_requested
+    end
+
+    it "retries an invoice payment" do
+      stub = stub_request(:post, "#{LagoHelpers::BASE_URL}invoices/inv-1/retry_payment").to_return(status: 200)
+
+      client.retry_invoice_payment("inv-1")
+
+      expect(stub).to have_been_requested
+    end
+
+    it "creates a credit note" do
+      body = { credit_note: { invoice_id: "inv-1", reason: "other", items: [{ fee_id: "fee-1", amount_cents: 100 }],
+                              credit_amount_cents: 123, refund_amount_cents: 0 } }
+      stub = stub_lago_write(:post, "credit_notes", body: { credit_note: { "number" => "CN-1" } })
+             .with(body: body.to_json)
+
+      expect(client.create_credit_note(**body[:credit_note])).to eq("number" => "CN-1")
+      expect(stub).to have_been_requested
     end
   end
 

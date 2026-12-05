@@ -33,7 +33,10 @@ class McpServerFactory
 
   # Tools that change billing data, offered only in write mode. Each one previews; apply_change writes.
   WRITE_TOOLS = [
-    Tools::ChangeSubscription
+    Tools::ChangeSubscription,
+    Tools::IssueCreditNote,
+    Tools::VoidInvoice,
+    Tools::RetryInvoicePayment
   ].freeze
 
   WRITE_INSTRUCTIONS = <<~TEXT.squish
@@ -76,7 +79,7 @@ class McpServerFactory
   def self.write_context(write)
     return {} unless write
 
-    { write: write.client, tokens: write.tokens, write_tools: write.tools }
+    { write: write.client, estimates: write.estimates, tokens: write.tokens, write_tools: write.tools }
   end
 
   def self.environment_label(config = Rails.configuration.x.lago)
