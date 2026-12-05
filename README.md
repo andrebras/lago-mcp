@@ -35,14 +35,43 @@ from your live Lago account, without anyone writing queries or clicking through 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
 
+### Example output
+
+Asked for an overview of the customer `acme`, the `customer_overview` tool answers with text like this
+(made-up data, from a server started with `LAGO_ENVIRONMENT=dev`):
+
+```text
+[DEV] Customer: Acme Inc (external_id: acme)
+Email: billing@acme.test · Currency: EUR · Customer since: 2025-03-01
+
+Subscriptions (active and pending):
+- pro_monthly · active · billed calendar · started 2025-03-01 (external_id: acme-pro)
+
+Active wallets:
+- Prepaid: EUR 50.00 (50.0 credits)
+
+Active coupons: none
+
+Unpaid balance: EUR 123.00 across 1 invoice(s) (latest finalized invoices)
+
+Recent invoices:
+- ACM-202611-001 · 2026-11-01 · EUR 123.00 · finalized / payment pending
+```
+
+The AI assistant reads this and answers your question in its own words.
+
 ## Quick start
 
 Run the server on your machine against a **development** Lago account and connect an MCP client to it.
+Locally the server uses **stdio**: the client starts `bin/lago-mcp` itself and talks to it through standard
+input and output, so there is no port or network involved.
 
 ### 1. Requirements
 
 - Ruby 3.4.13 (see [`.ruby-version`](.ruby-version)); any version manager works
 - A Lago API key for a development organization (Lago: **Developers → API keys**)
+- Node.js, only for the MCP Inspector option below (it runs through `npx`)
+- Docker, only for the container image in [Running the HTTP server](#running-the-http-server)
 
 ### 2. Install
 
@@ -56,6 +85,9 @@ bin/setup
 
 **Claude Code**
 
+Run this from the `lago-mcp` folder you just cloned. `$(pwd)` turns into that folder's absolute path, which is
+how Claude Code finds the server later from any folder.
+
 ```sh
 claude mcp add lago \
   -e LAGO_API_KEY=your-dev-api-key \
@@ -67,13 +99,23 @@ Then ask Claude: *"Use lago to give me an overview of customer acme."*
 
 **MCP Inspector** (to try the tools by hand)
 
+The [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) is a small web app from the MCP
+project that lists a server's tools and lets you call them from a form. Run this from the `lago-mcp` folder:
+
 ```sh
 LAGO_API_KEY=your-dev-api-key LAGO_ENVIRONMENT=dev npx @modelcontextprotocol/inspector bin/lago-mcp
 ```
 
 **Claude Desktop** (developers only; see the note below)
 
-Add this to `claude_desktop_config.json` and restart Claude Desktop:
+Add this to `claude_desktop_config.json` and restart Claude Desktop. The file is at:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- Linux: `~/.config/Claude/claude_desktop_config.json`
+
+You can also open it from Claude Desktop under **Settings → Developer → Edit Config**
+(see the [MCP guide for local servers](https://modelcontextprotocol.io/quickstart/user)).
 
 ```json
 {
@@ -87,11 +129,27 @@ Add this to `claude_desktop_config.json` and restart Claude Desktop:
 ```
 
 > Local setups keep the API key in a config file on your machine. That is fine for a development key and
-> not for production. People outside engineering will connect through the hosted server instead,
-> with their own sign-in and no keys on their laptops (see [Roadmap](#roadmap)).
+> not for production. A planned hosted mode will let people sign in with their own account instead, with
+> no keys on their machines (see [Roadmap](#roadmap)).
 
-**Troubleshooting:** if the client says the server failed to start, it probably found a different Ruby than your
-shell does. Point `command` at your version manager's Ruby, or run `bin/lago-mcp` in a terminal to see the error.
+**Troubleshooting:** if the client says the server failed to start, first run `bin/lago-mcp` in a terminal to see
+the error. If it works there but not from the client, the client is probably using a different Ruby.
+Desktop apps such as Claude Desktop are not started from your shell, so they do not load your shell's `PATH`
+(the list of folders searched for programs). A Ruby installed with a version manager such as rbenv, asdf or mise
+is then not found, and the system Ruby is used instead. To fix it:
+
+1. In a terminal, inside the `lago-mcp` folder, run `which ruby`. It prints an absolute path, for example
+   `/Users/you/.rbenv/versions/3.4.13/bin/ruby`.
+2. Use that path as `command` and pass the script as an argument:
+
+   ```json
+   "command": "/Users/you/.rbenv/versions/3.4.13/bin/ruby",
+   "args": ["/absolute/path/to/lago-mcp/bin/lago-mcp"],
+   ```
+
+Another option is a small wrapper script that loads your shell setup first, for example a file containing
+`#!/bin/zsh -l` and `exec /absolute/path/to/lago-mcp/bin/lago-mcp`, made executable with `chmod +x` and used
+as `command`.
 
 ## Configuration
 
@@ -99,10 +157,10 @@ All configuration comes from environment variables.
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `LAGO_API_KEY` | yes | | Lago API key. Use a read-only key if your Lago plan supports API key permissions. |
+| `LAGO_API_KEY` | yes | | Lago API key. If your Lago plan includes [API key permissions](https://getlago.com/docs/guide/security/api-keys), give the key read access only. |
 | `LAGO_ENVIRONMENT` | yes | | Label shown on every answer, for example `dev` or `prod`. |
 | `LAGO_API_URL` | no | `https://api.getlago.com/api/v1/` | Use `https://api.eu.getlago.com/api/v1/` for the EU region, or your self-hosted URL. |
-| `MCP_HTTP_TOKEN` | for HTTP | | Bearer token for the HTTP transport. Without it, `/mcp` answers `503`. |
+| `MCP_HTTP_TOKEN` | for HTTP | | Bearer token for the HTTP transport: a shared secret that clients send in the `Authorization` header. Without it, `/mcp` answers `503`. |
 | `MCP_ALLOWED_HOSTS` | for HTTP | loopback only | Comma-separated host names the HTTP server answers to, for example `lago-mcp.example.com`. |
 | `RAILS_MAX_THREADS` | no | `3` | Puma threads. |
 | `PORT` | no | `3000` | HTTP port. |
@@ -111,7 +169,8 @@ One running server talks to exactly one Lago environment. Run one server per env
 
 ## Running the HTTP server
 
-The HTTP transport is for hosted deployments. It is stateless, so you can run any number of processes and replicas.
+The HTTP transport is for hosted deployments. It is stateless: the server keeps nothing between requests, so you
+can run any number of processes and replicas.
 
 ```sh
 LAGO_API_KEY=... LAGO_ENVIRONMENT=dev MCP_HTTP_TOKEN=$(openssl rand -hex 32) bin/rails server
@@ -119,7 +178,7 @@ LAGO_API_KEY=... LAGO_ENVIRONMENT=dev MCP_HTTP_TOKEN=$(openssl rand -hex 32) bin
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /mcp` | MCP Streamable HTTP. Requires `Authorization: Bearer $MCP_HTTP_TOKEN`. |
+| `POST /mcp` | MCP Streamable HTTP (the MCP transport where each message is a plain HTTP request). Requires `Authorization: Bearer $MCP_HTTP_TOKEN`. |
 | `GET /up` | Health check for load balancers and Kubernetes probes. |
 
 A production image is defined in the [`Dockerfile`](Dockerfile):
@@ -176,9 +235,9 @@ bin/lago-mcp            stdio transport
 
 ## Roadmap
 
-- **Hosted access for non-developers:** per-user sign-in (OAuth with Google SSO) replacing the shared token, so
-  people can add lago-mcp as a custom connector in Claude without installing anything.
-- **Tool groups per role:** finance, support and developer tool sets.
+- **Hosted mode with per-user sign-in:** OAuth (the standard sign-in protocol MCP clients use) replacing the shared
+  token, so people can add lago-mcp as a custom connector in Claude without installing anything.
+- **Tool groups:** smaller tool sets for different kinds of users, so each person only sees the tools they need.
 - **More read tools:** revenue and receivables reports, customer timeline, comparing plans between environments.
 - **Write tools:** only with a preview-then-confirm flow, and only after review.
 

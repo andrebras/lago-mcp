@@ -25,6 +25,7 @@ Out of scope: vulnerabilities in Lago itself (report them to [Lago](https://getl
 ## Operating it safely
 
 - Use a separate server, and a separate API key, per Lago environment.
-- Prefer a read-only Lago API key where your plan supports API key permissions.
+- If your Lago plan includes [API key permissions](https://getlago.com/docs/guide/security/api-keys), give the
+  key read access only.
 - Keep `MCP_HTTP_TOKEN` in a secret manager and rotate it if it leaks.
 - Audit logs contain customer identifiers: store them with the same access controls and retention as billing data.
