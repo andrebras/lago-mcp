@@ -53,7 +53,7 @@ module Tools
       end
 
       def apply(server_context, tool, payload, key)
-        snapshot = tool.read_state(lago: server_context[:lago], arguments: payload.arguments)
+        snapshot = tool.read_state(server_context, payload.arguments)
         unless tool.state_digest(snapshot) == payload.state_digest
           raise Refused, "Lago data changed since the preview, so nothing was changed. Run the preview again."
         end

@@ -11,7 +11,8 @@ module Tools
   #
   # Subclasses call `writes "Title", destructive:` and implement, as private class methods:
   #
-  #   snapshot(lago:, **arguments)  -> Hash of the Lago objects involved, read with GET requests only
+  #   snapshot(lago:, estimates:, **arguments) -> Hash of the Lago objects involved, read with GET requests
+  #                                  only, plus Lago estimates that store nothing (LagoApi::EstimateClient)
   #   preview(snapshot, **arguments) -> ToolResult describing what would change
   #   perform(write:, snapshot:, idempotency_key:, **arguments) -> the Lago response
   #   applied(response, **arguments) -> ToolResult describing what Lago did
@@ -47,8 +48,8 @@ module Tools
         applied(perform(write:, snapshot:, idempotency_key:, **arguments), **arguments)
       end
 
-      def read_state(lago:, arguments:)
-        snapshot(lago:, **arguments)
+      def read_state(server_context, arguments)
+        snapshot(lago: server_context[:lago], estimates: server_context[:estimates], **arguments)
       end
 
       def audit_summary(arguments)
@@ -64,7 +65,7 @@ module Tools
       def result_for(server_context, arguments, details)
         details[:phase] = "preview"
         details[:summary] = summary(arguments)
-        snapshot = snapshot(lago: server_context[:lago], **arguments)
+        snapshot = read_state(server_context, arguments)
         result = preview(snapshot, **arguments)
         token = server_context[:tokens].issue(
           ConfirmationToken::Payload.new(tool: tool_name, arguments:, environment: server_context[:environment],

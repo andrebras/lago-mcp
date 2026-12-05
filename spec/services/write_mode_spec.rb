@@ -18,6 +18,7 @@ RSpec.describe WriteMode do
     mode = described_class.from_config(config(write_enabled: true), tools: [WriteHelpers::FakeWriteTool])
 
     expect(mode.client).to be_a(LagoApi::WriteClient)
+    expect(mode.estimates).to be_a(LagoApi::EstimateClient)
     expect(mode.tokens).to be_a(ConfirmationToken)
     expect(mode.tools).to eq([WriteHelpers::FakeWriteTool])
   end

@@ -76,7 +76,7 @@ class McpServerFactory
   def self.write_context(write)
     return {} unless write
 
-    { write: write.client, tokens: write.tokens, write_tools: write.tools }
+    { write: write.client, estimates: write.estimates, tokens: write.tokens, write_tools: write.tools }
   end
 
   def self.environment_label(config = Rails.configuration.x.lago)
