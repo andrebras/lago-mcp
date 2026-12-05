@@ -8,7 +8,7 @@ RSpec.describe LagoApi::Client do
   describe "read-only guarantee" do
     it "exposes no method that could change billing data" do
       expect(described_class.public_instance_methods(false)).to contain_exactly(
-        :customer, :customers, :subscriptions, :invoice, :invoices, :current_usage,
+        :customer, :customers, :subscriptions, :subscription, :invoice, :invoices, :current_usage,
         :wallets, :applied_coupons, :plans, :add_ons, :coupons
       )
     end

@@ -10,6 +10,7 @@ class McpServerFactory
     Tools::CustomerOverview,
     Tools::ExplainInvoice,
     Tools::ListSubscriptions,
+    Tools::GetSubscription,
     Tools::CurrentUsage,
     Tools::PlanCatalog
   ].freeze
