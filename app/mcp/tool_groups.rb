@@ -9,7 +9,7 @@
 module ToolGroups
   SUPPORT = %w[
     find_customer customer_overview customer_timeline explain_invoice list_subscriptions get_subscription
-    current_usage upcoming_invoice plan_catalog customer_links
+    current_usage upcoming_invoice plan_catalog invoice_links
   ].freeze
 
   FINANCE = %w[
