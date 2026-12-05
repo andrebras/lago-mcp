@@ -11,9 +11,9 @@ RSpec.describe LagoApi::Client do
         customer customers current_usage projected_usage
         subscriptions subscription
         invoice invoices invoice_pages credit_notes credit_note_pages
-        wallets applied_coupons wallet_pages applied_coupon_pages
+        wallets wallet wallet_transaction_count applied_coupons wallet_pages applied_coupon_pages
         activity_logs
-        plans plan add_ons coupons billable_metrics taxes
+        plans plan add_ons coupons coupon billable_metrics taxes
         mrr gross_revenue invoiced_usage overdue_balance invoice_collection
       ]
     end
@@ -216,6 +216,25 @@ RSpec.describe LagoApi::Client do
 
     it "refuses filters Lago does not know, instead of sending them" do
       expect { client.invoices(overdue: true) }.to raise_error(ArgumentError, /overdue/)
+    end
+  end
+
+  describe "#wallet_transaction_count" do
+    it "reads the total from Lago's pagination metadata" do
+      stub_lago("wallets/w-1/wallet_transactions", query: { "per_page" => "1" },
+                                                   body: { wallet_transactions: [], meta: { total_count: 3 } })
+
+      expect(client.wallet_transaction_count("w-1")).to eq(3)
+    end
+  end
+
+  describe "#wallet and #coupon" do
+    it "fetch one object each" do
+      stub_lago("wallets/w-1", body: { wallet: { "lago_id" => "w-1" } })
+      stub_lago("coupons/spring", body: { coupon: { "code" => "spring" } })
+
+      expect(client.wallet("w-1")).to eq("lago_id" => "w-1")
+      expect(client.coupon("spring")).to eq("code" => "spring")
     end
   end
 

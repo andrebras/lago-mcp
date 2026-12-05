@@ -21,6 +21,10 @@ module LagoApi
         get("coupons", per_page: Client::MAX_PER_PAGE).fetch("coupons")
       end
 
+      def coupon(code)
+        get("coupons/#{escape(code)}").fetch("coupon")
+      end
+
       def billable_metrics
         get("billable_metrics", per_page: Client::MAX_PER_PAGE).fetch("billable_metrics")
       end
