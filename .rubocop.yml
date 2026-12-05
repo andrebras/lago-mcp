@@ -1,0 +1,41 @@
+# Community defaults (https://rubystyle.guide, https://rails.rubystyle.guide, https://rspec.rubystyle.guide)
+# with the few deviations listed below, each with its reason.
+plugins:
+  - rubocop-performance
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-rspec_rails
+
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  Exclude:
+    - "bin/**/*"
+    - "log/**/*"
+    - "tmp/**/*"
+    - "vendor/**/*"
+
+# Match the code Rails itself generates.
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+# Presenters build multi-line text; a little more room keeps them readable without splitting every line.
+Metrics/MethodLength:
+  Max: 15
+
+Metrics/AbcSize:
+  Max: 20
+
+# Tool specs assert on text and structured content together.
+RSpec/MultipleExpectations:
+  Max: 4
+
+RSpec/ExampleLength:
+  Max: 15
+
+# Specs stub HTTP at the boundary (WebMock), so examples read the request and response side by side.
+RSpec/MultipleMemoizedHelpers:
+  Max: 8

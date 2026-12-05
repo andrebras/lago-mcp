@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Read-only MCP tools: `find_customer`, `customer_overview`, `explain_invoice`, `list_subscriptions`,
+  `current_usage` and `plan_catalog`.
+- Read-only Lago API client with timeouts, retries and readable errors.
+- stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
+- Environment label on every answer, and a JSON audit log line per tool call.
+- CI: RSpec with coverage, RuboCop, Brakeman, bundler-audit, gitleaks, CodeQL and a Docker build.

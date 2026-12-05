@@ -1,0 +1,10 @@
+.git
+.github
+.env*
+coverage
+log/*
+tmp/*
+spec
+!log/.keep
+!tmp/.keep
+!tmp/pids/.keep

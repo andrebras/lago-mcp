@@ -1,0 +1,26 @@
+# Bundler
+/.bundle
+/vendor/bundle
+
+# Rails
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# Test artifacts
+/coverage
+/spec/examples.txt
+
+# Secrets and local environment
+.env
+.env.*
+/config/master.key
+/config/credentials/*.key
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
