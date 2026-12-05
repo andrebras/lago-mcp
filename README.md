@@ -45,6 +45,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `metric_catalog` | "What does the `api_calls` metric count, and which property does it sum?" (aggregation, filters, rounding, recurring; up to 100 metrics) |
 | `webhook_status` | "Where does Lago send webhooks, and which events does each endpoint get?" (URLs shown as scheme and host only; Lago has no API for delivery attempts) |
 | `invoice_links` | "Send me the PDF of this invoice." (PDF, e-invoicing XML and Lago app links by Lago invoice ID; no customer portal or payment link, because Lago needs write access for those) |
+| `trace_event` | "Did my usage event tx-123 arrive, and is it being billed?" (best effort: usage is a total per metric, so it cannot prove one event was counted) |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
