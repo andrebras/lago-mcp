@@ -25,7 +25,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 
 | Tool | Answers questions like |
 |---|---|
-| `find_customer` | "Which customer is billing@acme.com?" |
+| `find_customer` | "Which customer is billing@acme.com?", "Which customer has Lago ID 1a90…?" (checks the first 1,000 customers) |
 | `customer_overview` | "What is Acme subscribed to, what have they used this month, what do they owe, which coupons and credits do they have?" |
 | `customer_timeline` | "What happened to Acme in the last month, and in what order?" (activity logs need a Lago premium licence) |
 | `explain_invoice` | "Why is invoice ACM-202611-001 this amount?", "Was a credit note issued against it?" |

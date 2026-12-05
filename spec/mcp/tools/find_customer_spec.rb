@@ -22,6 +22,42 @@ RSpec.describe Tools::FindCustomer do
     expect(response.structured_content[:customers].pluck("external_id")).to eq(["acme"])
   end
 
+  describe "by Lago ID" do
+    let(:lago_id) { customer_payload["lago_id"] }
+    let(:others) { Array.new(100) { |i| customer_payload(lago_id: "other-#{i}", external_id: "c#{i}") } }
+
+    before do
+      stub_lago("customers/#{lago_id}", status: 404, body: {})
+      stub_lago("customers", query: hash_including("search_term" => lago_id), body: { customers: [] })
+    end
+
+    it "finds the customer by reading the customer list page by page" do
+      stub_lago("customers", query: { "page" => "1", "per_page" => "100" }, body: { customers: others })
+      stub_lago("customers", query: { "page" => "2", "per_page" => "100" }, body: { customers: [customer_payload] })
+
+      response = call_tool(described_class, query: lago_id)
+
+      expect(response.structured_content[:customers].pluck("external_id")).to eq(["acme"])
+    end
+
+    it "stops at the last page and says how far it looked" do
+      stub_lago("customers", query: { "page" => "1", "per_page" => "100" }, body: { customers: others.first(3) })
+
+      text = text_of(call_tool(described_class, query: lago_id))
+
+      expect(text).to include("checked against the first 1000 customers only")
+      expect(a_request(:get, /customers\?page=2/)).not_to have_been_made
+    end
+
+    it "reads at most ten pages" do
+      stub_lago("customers", query: hash_including("page"), body: { customers: others })
+
+      call_tool(described_class, query: lago_id)
+
+      expect(a_request(:get, /customers\?page=/)).to have_been_made.times(10)
+    end
+  end
+
   it "says so when nothing matches" do
     stub_lago("customers/nobody", status: 404, body: {})
     stub_lago("customers", body: { customers: [] })

@@ -31,8 +31,8 @@ module LagoApi
       get("customers/#{escape(external_id)}").fetch("customer")
     end
 
-    def customers(search_term: nil, per_page: MAX_PER_PAGE)
-      get("customers", search_term:, per_page:).fetch("customers")
+    def customers(search_term: nil, page: nil, per_page: MAX_PER_PAGE)
+      get("customers", search_term:, page:, per_page:).fetch("customers")
     end
 
     def subscriptions(external_customer_id: nil, plan_code: nil, status: nil, per_page: MAX_PER_PAGE)

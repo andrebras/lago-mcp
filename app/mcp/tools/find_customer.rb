@@ -1,18 +1,24 @@
 # frozen_string_literal: true
 
 module Tools
-  # Finds customers by external ID, name or email.
+  # Finds customers by external ID, Lago ID, name or email.
   class FindCustomer < BaseTool
     DEFAULT_LIMIT = 10
+    UUID_FORMAT = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
+    # Lago has no lookup by a customer's Lago ID, so one is found by reading the customer list page by page.
+    # This caps that scan at 10 pages of 100, the first 1,000 customers.
+    LAGO_ID_SCAN_PAGES = 10
+    LAGO_ID_SCAN_LIMIT = LAGO_ID_SCAN_PAGES * LagoApi::Client::MAX_PER_PAGE
 
     read_only "Find customer"
     description <<~TEXT.squish
-      Find Lago customers by their exact external ID, or by part of their name or email.
+      Find Lago customers by their exact external ID or Lago ID, or by part of their name or email.
       Use this first when you only know a company name or an email address.
+      A Lago ID is only looked up among the first #{LAGO_ID_SCAN_LIMIT} customers.
     TEXT
     input_schema(
       properties: {
-        query: { type: "string", minLength: 2, description: "External ID, or part of the name or email" },
+        query: { type: "string", minLength: 2, description: "External ID, Lago ID, or part of the name or email" },
         limit: { type: "integer", minimum: 1, maximum: 25, description: "Maximum matches to return (default 10)" }
       },
       required: ["query"]
@@ -26,7 +32,7 @@ module Tools
       private
 
       def execute(lago:, query:, limit: DEFAULT_LIMIT)
-        matches = exact_match(lago, query) || fuzzy_matches(lago, query)
+        matches = exact_match(lago, query) || lago_id_match(lago, query) || fuzzy_matches(lago, query)
         matches = matches.first(limit)
 
         ToolResult.new(text: render(query, matches), data: { query:, customers: matches.map { |c| summary(c) } })
@@ -35,6 +41,19 @@ module Tools
       def exact_match(lago, query)
         [lago.customer(query)]
       rescue LagoApi::Error::NotFound
+        nil
+      end
+
+      # Only for UUID-shaped queries, and only after the external ID lookup failed: external IDs are often UUIDs.
+      def lago_id_match(lago, query)
+        return unless query.match?(UUID_FORMAT)
+
+        (1..LAGO_ID_SCAN_PAGES).each do |page|
+          customers = lago.customers(page:)
+          found = customers.find { |customer| customer["lago_id"].to_s.casecmp?(query) }
+          return [found] if found
+          return nil if customers.size < LagoApi::Client::MAX_PER_PAGE
+        end
         nil
       end
 
@@ -52,13 +71,20 @@ module Tools
       end
 
       def render(query, matches)
-        return "No customers match \"#{query}\"." if matches.empty?
+        return no_matches(query) if matches.empty?
 
         lines = matches.map do |c|
           "- #{c["name"].presence || "(no name)"} (external_id: #{c["external_id"]}) " \
             "· #{c["email"].presence || "no email"} · #{c["currency"] || "no currency"}"
         end
         "#{matches.size} customer(s) match \"#{query}\":\n#{lines.join("\n")}"
+      end
+
+      def no_matches(query)
+        text = "No customers match \"#{query}\"."
+        return text unless query.match?(UUID_FORMAT)
+
+        "#{text} As a Lago ID, it was checked against the first #{LAGO_ID_SCAN_LIMIT} customers only."
       end
     end
   end
