@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `find_customer` also finds a customer by Lago ID, among the first 1,000 customers (Lago has no direct lookup).
 - `revenue_report` tool: MRR, gross revenue and invoiced usage per month and currency, from Lago's analytics
   (refreshed once a day). MRR and invoiced usage need a Lago premium licence; the report says when they are missing.
+- `receivables` tool: overdue balance per month of due date, and invoice collection by payment status per month,
+  from Lago's analytics (refreshed once a day). Invoice collection needs a Lago premium licence.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
