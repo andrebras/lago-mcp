@@ -5,7 +5,7 @@ module Tools
   class InvoiceLinks < BaseTool
     LEFT_OUT = "Not offered: the customer portal link (the portal lets its holder change customer details and top " \
                "up wallets, and Lago requires a write permission for it), the payment link (Lago creates it with a " \
-               "POST request) and generating a missing PDF (also a POST). This server only reads."
+               "POST request) and generating a missing PDF (also a POST). This tool only reads."
 
     read_only "Invoice links"
     description <<~TEXT.squish
@@ -13,7 +13,7 @@ module Tools
       in the Lago app (for people who can sign in to Lago). Use it for "send me the PDF of this invoice".
       Lago does not document whether the file links expire or need sign-in. It does not give the customer
       portal link, a payment link or generate a missing PDF: those need write access in Lago, and this
-      server only reads.
+      tool only reads.
     TEXT
     input_schema(
       properties: {
