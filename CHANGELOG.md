@@ -42,6 +42,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `invoice_links` tool: an invoice's PDF, e-invoicing XML and Lago app links. It leaves out the customer portal link
   (the portal lets its holder change customer details and top up wallets), the payment link and PDF generation, which
   all need write access in Lago.
+- `trace_event` tool: traces a usage event by transaction ID: whether Lago received it, which billable metric it
+  matches, and whether the subscription's current usage shows units for that metric (best effort).
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
