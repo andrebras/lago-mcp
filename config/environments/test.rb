@@ -19,4 +19,5 @@ Rails.application.configure do
   config.x.mcp.allowed_hosts = ["www.example.com"]
   config.x.mcp.write_enabled = false
   config.x.mcp.write_secret = "test-write-secret-that-is-long-enough"
+  config.x.mcp.tool_groups = "all"
 end

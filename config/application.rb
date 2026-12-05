@@ -38,5 +38,8 @@ module LagoMcp
     # confirmation tokens, is required (see WriteMode).
     config.x.mcp.write_enabled = ENV.fetch("LAGO_MCP_WRITE", "false") == "true"
     config.x.mcp.write_secret = ENV.fetch("LAGO_MCP_WRITE_SECRET", nil)
+
+    # Tool groups the server offers (comma-separated; see ToolGroups). Unknown groups stop the server at boot.
+    config.x.mcp.tool_groups = ENV.fetch("LAGO_MCP_TOOL_GROUPS", "all")
   end
 end
