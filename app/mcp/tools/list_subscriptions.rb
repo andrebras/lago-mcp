@@ -9,7 +9,8 @@ module Tools
     read_only "List subscriptions"
     description <<~TEXT.squish
       List subscriptions with their plan, status, billing time and dates. Filter by customer external ID,
-      plan code and status (defaults to active).
+      plan code and status (defaults to active). When there may be more, the answer has a next_cursor: pass it
+      back with the same filters for the next page.
     TEXT
     input_schema(
       properties: {
@@ -20,17 +21,24 @@ module Tools
           items: { type: "string", enum: STATUSES },
           description: "Statuses to include (default: active)"
         },
-        limit: { type: "integer", minimum: 1, maximum: 100, description: "Maximum results (default 25)" }
+        limit: { type: "integer", minimum: 1, maximum: 100, description: "Maximum results (default 25)" },
+        cursor: Pagination::CURSOR_SCHEMA
       }
     )
 
     class << self
       private
 
-      def execute(lago:, external_customer_id: nil, plan_code: nil, status: ["active"], limit: DEFAULT_LIMIT)
-        subscriptions = lago.subscriptions(external_customer_id:, plan_code:, status:).first(limit)
+      # One page of `limit` subscriptions; a full page means there may be more.
+      # filters: external_customer_id, plan_code and status, as in the input schema.
+      def execute(lago:, limit: DEFAULT_LIMIT, cursor: nil, **filters)
+        filters = { status: ["active"] }.merge(filters)
+        page = Pagination.page_for(cursor, filters.merge(limit:))
+        subscriptions = lago.subscriptions(**filters, page:, per_page: limit)
+        next_cursor = Pagination.next_cursor(page:, filters: filters.merge(limit:), full: subscriptions.size == limit)
 
-        ToolResult.new(text: render(subscriptions), data: { subscriptions: })
+        ToolResult.new(text: Pagination.with_more_line(render(subscriptions), next_cursor),
+                       data: { subscriptions:, next_cursor: })
       end
 
       def render(subscriptions)

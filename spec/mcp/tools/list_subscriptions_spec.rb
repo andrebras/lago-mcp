@@ -28,4 +28,17 @@ RSpec.describe Tools::ListSubscriptions do
     expect(text).to eq("[TEST] No subscriptions match these filters.")
     expect(stub).to have_been_requested
   end
+
+  it "pages through results with a cursor" do
+    stub_lago("subscriptions", query: hash_including("page" => "1", "per_page" => "1"),
+                               body: { subscriptions: [subscription_payload] })
+    cursor = call_tool(described_class, limit: 1).structured_content[:next_cursor]
+    second = stub_lago("subscriptions", query: hash_including("page" => "2", "per_page" => "1"),
+                                        body: { subscriptions: [] })
+
+    response = call_tool(described_class, limit: 1, cursor:)
+
+    expect(response.structured_content).to include(subscriptions: [], next_cursor: nil)
+    expect(second).to have_been_requested
+  end
 end

@@ -54,7 +54,7 @@ RSpec.describe Tools::FindCustomer do
 
       call_tool(described_class, query: lago_id)
 
-      expect(a_request(:get, /customers\?page=/)).to have_been_made.times(10)
+      expect(a_request(:get, /customers\?page=\d+&per_page=100\z/)).to have_been_made.times(10)
     end
   end
 
@@ -81,5 +81,41 @@ RSpec.describe Tools::FindCustomer do
 
     expect(response).to be_error
     expect(text_of(response)).to include("Lago refused the API key")
+  end
+
+  describe "paging through a name or email search" do
+    let(:page_of_two) { [customer_payload, customer_payload(external_id: "acme-eu", name: "Acme EU")] }
+
+    it "offers a cursor when the page is full, and reads the next page with it" do
+      stub_lago("customers/Acme", status: 404, body: {})
+      stub_lago("customers", query: hash_including("page" => "1", "per_page" => "2"), body: { customers: page_of_two })
+      first = call_tool(described_class, query: "Acme", limit: 2)
+      cursor = first.structured_content[:next_cursor]
+      stub_lago("customers", query: hash_including("page" => "2", "per_page" => "2"), body: { customers: [] })
+
+      expect(text_of(first)).to end_with("More results: pass cursor \"#{cursor}\" with the same filters " \
+                                         "to see the next page.")
+      expect(call_tool(described_class, query: "Acme", limit: 2, cursor:).structured_content[:next_cursor]).to be_nil
+      expect(a_request(:get, %r{customers/Acme})).to have_been_made.once
+    end
+
+    it "keeps the cursor out of the audit log, since it holds the query" do
+      cursor = Tools::Pagination.next_cursor(page: 1, filters: { query: "Acme", limit: 10 }, full: true)
+      stub_lago("customers", body: { customers: [] })
+      allow(Rails.logger).to receive(:info)
+
+      call_tool(described_class, query: "Acme", cursor:)
+
+      expect(Rails.logger).to have_received(:info).with(a_string_including('"cursor":"[redacted]"'))
+    end
+
+    it "refuses a cursor made for another query" do
+      cursor = Tools::Pagination.next_cursor(page: 1, filters: { query: "Globex", limit: 10 }, full: true)
+
+      response = call_tool(described_class, query: "Acme", cursor:)
+
+      expect(response).to be_error
+      expect(text_of(response)).to include("made for other filters")
+    end
   end
 end

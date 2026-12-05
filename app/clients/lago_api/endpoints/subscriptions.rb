@@ -4,8 +4,9 @@ module LagoApi
   module Endpoints
     # Subscriptions. Read-only: GET requests through the client's `get`.
     module Subscriptions
-      def subscriptions(external_customer_id: nil, plan_code: nil, status: nil, per_page: Client::MAX_PER_PAGE)
-        get("subscriptions", external_customer_id:, plan_code:, status:, per_page:).fetch("subscriptions")
+      def subscriptions(external_customer_id: nil, plan_code: nil, status: nil, page: nil,
+                        per_page: Client::MAX_PER_PAGE)
+        get("subscriptions", external_customer_id:, plan_code:, status:, page:, per_page:).fetch("subscriptions")
       end
 
       # Lago looks up active subscriptions unless a status is given (one external ID can have several terminated
