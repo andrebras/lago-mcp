@@ -8,6 +8,7 @@ class McpServerFactory
   TOOLS = [
     Tools::FindCustomer,
     Tools::CustomerOverview,
+    Tools::CustomerTimeline,
     Tools::ExplainInvoice,
     Tools::ListSubscriptions,
     Tools::GetSubscription,

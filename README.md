@@ -27,6 +27,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 |---|---|
 | `find_customer` | "Which customer is billing@acme.com?" |
 | `customer_overview` | "What is Acme subscribed to, what have they used this month, what do they owe, which coupons and credits do they have?" |
+| `customer_timeline` | "What happened to Acme in the last month, and in what order?" (activity logs need a Lago premium licence) |
 | `explain_invoice` | "Why is invoice ACM-202611-001 this amount?" |
 | `list_subscriptions` | "Who is on the Pro plan?", "Which subscriptions change plan soon?" |
 | `get_subscription` | "When does subscription acme-pro renew, and is a plan change pending?" |
@@ -243,7 +244,7 @@ bin/lago-mcp            stdio transport
 - **Hosted mode with per-user sign-in:** OAuth (the standard sign-in protocol MCP clients use) replacing the shared
   token, so people can add lago-mcp as a custom connector in Claude without installing anything.
 - **Tool groups:** smaller tool sets for different kinds of users, so each person only sees the tools they need.
-- **More read tools:** revenue and receivables reports, customer timeline, comparing plans between environments.
+- **More read tools:** revenue and receivables reports, comparing plans between environments.
 - **Write tools:** only with a preview-then-confirm flow, and only after review.
 
 ## Contributing
