@@ -48,12 +48,12 @@ module Tools
         currency = usage["currency"]
         lines = Array(usage["charges_usage"]).map do |charge|
           metric = charge["billable_metric"] || {}
-          "- #{metric['name'] || metric['code']}: #{charge['units']} unit(s) → " \
-            "#{Formatting.money(charge['amount_cents'], currency)}"
+          "- #{metric["name"] || metric["code"]}: #{charge["units"]} unit(s) → " \
+            "#{Formatting.money(charge["amount_cents"], currency)}"
         end
-        "Subscription #{subscription_id}, #{Formatting.date(usage['from_datetime'])} to " \
-          "#{Formatting.date(usage['to_datetime'])}: #{Formatting.money(usage['amount_cents'], currency)} " \
-          "before tax\n#{lines.empty? ? '- no usage yet' : lines.join("\n")}"
+        "Subscription #{subscription_id}, #{Formatting.date(usage["from_datetime"])} to " \
+          "#{Formatting.date(usage["to_datetime"])}: #{Formatting.money(usage["amount_cents"], currency)} " \
+          "before tax\n#{lines.empty? ? "- no usage yet" : lines.join("\n")}"
       end
     end
   end

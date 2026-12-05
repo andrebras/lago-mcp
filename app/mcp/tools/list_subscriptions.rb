@@ -37,9 +37,9 @@ module Tools
         return "No subscriptions match these filters." if subscriptions.empty?
 
         lines = subscriptions.map do |sub|
-          "- #{sub['external_id']} · customer #{sub['external_customer_id']} · plan #{sub['plan_code']} · " \
-            "#{sub['status']} · billed #{sub['billing_time'] || '-'} · " \
-            "started #{Formatting.date(sub['started_at'] || sub['subscription_at'])}#{pending_change(sub)}"
+          "- #{sub["external_id"]} · customer #{sub["external_customer_id"]} · plan #{sub["plan_code"]} · " \
+            "#{sub["status"]} · billed #{sub["billing_time"] || "-"} · " \
+            "started #{Formatting.date(sub["started_at"] || sub["subscription_at"])}#{pending_change(sub)}"
         end
         "#{subscriptions.size} subscription(s):\n#{lines.join("\n")}"
       end
@@ -47,7 +47,7 @@ module Tools
       def pending_change(sub)
         return "" if sub["next_plan_code"].blank?
 
-        " · changes to #{sub['next_plan_code']} on #{Formatting.date(sub['downgrade_plan_date'])}"
+        " · changes to #{sub["next_plan_code"]} on #{Formatting.date(sub["downgrade_plan_date"])}"
       end
     end
   end
