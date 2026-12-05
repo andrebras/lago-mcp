@@ -10,7 +10,7 @@ RSpec.describe LagoApi::Client do
       expect(described_class.public_instance_methods(false)).to contain_exactly(
         :customer, :customers, :subscriptions, :subscription, :invoice, :invoices, :credit_notes, :current_usage,
         :projected_usage,
-        :wallets, :applied_coupons, :activity_logs, :plans, :add_ons, :coupons
+        :wallets, :applied_coupons, :activity_logs, :plans, :add_ons, :coupons, :billable_metrics, :taxes
       )
     end
   end
