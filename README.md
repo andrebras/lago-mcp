@@ -35,6 +35,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `upcoming_invoice` | "Roughly what will Acme's next invoice be?" (an estimate before tax, coupons and credits) |
 | `plan_catalog` | "What does the `pro_monthly` plan include?" |
 | `billing_health` | "Is anything wrong with billing right now?" (overdue invoices, failed payments, stale drafts, failed invoices) |
+| `diff_environments` | "Which plans or prices differ between DEV and PROD?" Only offered when a comparison environment is configured. Reads up to 100 objects of each kind per side and does not compare plan fixed charges, which Lago's plan list leaves out. |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
@@ -167,12 +168,16 @@ All configuration comes from environment variables.
 | `LAGO_API_KEY` | yes | | Lago API key. If your Lago plan includes [API key permissions](https://getlago.com/docs/guide/security/api-keys), give the key read access only. |
 | `LAGO_ENVIRONMENT` | yes | | Label shown on every answer, for example `dev` or `prod`. |
 | `LAGO_API_URL` | no | `https://api.getlago.com/api/v1/` | Use `https://api.eu.getlago.com/api/v1/` for the EU region, or your self-hosted URL. |
+| `LAGO_COMPARE_API_KEY` | no | | API key of a second, comparison Lago environment. Setting it adds the `diff_environments` tool; without it the tool is not offered at all. Give this key read access only where your Lago plan allows. |
+| `LAGO_COMPARE_ENVIRONMENT` | with `LAGO_COMPARE_API_KEY` | | Label of the comparison environment, for example `prod`. Must differ from `LAGO_ENVIRONMENT`. |
+| `LAGO_COMPARE_API_URL` | no | `LAGO_API_URL` | API URL of the comparison environment, when it lives in another region or on another host. |
 | `MCP_HTTP_TOKEN` | for HTTP | | Bearer token for the HTTP transport: a shared secret that clients send in the `Authorization` header. Without it, `/mcp` answers `503`. |
 | `MCP_ALLOWED_HOSTS` | for HTTP | loopback only | Comma-separated host names the HTTP server answers to, for example `lago-mcp.example.com`. |
 | `RAILS_MAX_THREADS` | no | `3` | Puma threads. |
 | `PORT` | no | `3000` | HTTP port. |
 
-One running server talks to exactly one Lago environment. Run one server per environment.
+One running server talks to one Lago environment. Run one server per environment. The only exception is the
+optional comparison environment, which only `diff_environments` reads, to compare the pricing catalogs.
 
 ## Running the HTTP server
 
@@ -201,6 +206,10 @@ docker run -p 3000:3000 -e LAGO_API_KEY=... -e LAGO_ENVIRONMENT=dev -e MCP_HTTP_
 - **Read-only by construction.** The Lago client only issues `GET` requests and a test fails if a write method is
   added. A read-only Lago API key adds a second layer where your Lago plan supports it.
 - **One environment per server.** Each server holds one API key, and every answer is labelled with its environment.
+  If you configure a comparison environment (`LAGO_COMPARE_*`), the server holds a second key, for example a
+  production key on a server labelled `dev`. Only `diff_environments` uses it, and its answers name both
+  environments. Make that key read-only where your Lago plan allows, and configure it only where you would
+  trust the server with both environments.
 - **Audit log.** Every tool call writes one JSON log line (`"event":"mcp.tool_call"`) with the caller, tool,
   environment, arguments, outcome and duration. Free-text searches are redacted. Logs go to stderr.
 - **No secrets in answers or errors.** Error messages never include the API key or raw Lago responses.
@@ -245,7 +254,7 @@ bin/lago-mcp            stdio transport
 - **Hosted mode with per-user sign-in:** OAuth (the standard sign-in protocol MCP clients use) replacing the shared
   token, so people can add lago-mcp as a custom connector in Claude without installing anything.
 - **Tool groups:** smaller tool sets for different kinds of users, so each person only sees the tools they need.
-- **More read tools:** revenue and receivables reports, comparing plans between environments.
+- **More read tools:** revenue and receivables reports.
 - **Write tools:** only with a preview-then-confirm flow, and only after review.
 
 ## Contributing

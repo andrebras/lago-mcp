@@ -96,6 +96,14 @@ module LagoApi
       get("coupons", per_page: MAX_PER_PAGE).fetch("coupons")
     end
 
+    def billable_metrics
+      get("billable_metrics", per_page: MAX_PER_PAGE).fetch("billable_metrics")
+    end
+
+    def taxes
+      get("taxes", per_page: MAX_PER_PAGE).fetch("taxes")
+    end
+
     private
 
     attr_reader :connection

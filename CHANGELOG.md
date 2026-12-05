@@ -22,6 +22,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
+- `diff_environments` tool: compares plans, billable metrics, add-ons, coupons and taxes with a second,
+  comparison Lago environment (`LAGO_COMPARE_API_KEY`, `LAGO_COMPARE_ENVIRONMENT`, `LAGO_COMPARE_API_URL`).
+  Offered only when that environment is configured.
 - MIT License.
 - `customer_timeline` tool: a customer's invoices, subscription changes and Lago activity logs in time order.
 - `billing_health` tool: overdue invoices, failed payments, stale drafts and failed invoices, with alerts for automation.

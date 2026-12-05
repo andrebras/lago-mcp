@@ -39,7 +39,7 @@ module Tools
 
       def respond(server_context, arguments)
         environment = server_context[:environment]
-        result = execute(lago: server_context[:lago], **arguments)
+        result = execute(**execution_context(server_context), **arguments)
 
         MCP::Tool::Response.new(
           [{ type: "text", text: "[#{environment}] #{result.text}" }],
@@ -47,6 +47,11 @@ module Tools
         )
       rescue LagoApi::Error => e
         MCP::Tool::Response.new([{ type: "text", text: "[#{environment}] #{e.message}" }], error: true)
+      end
+
+      # What `execute` receives besides the tool arguments. A tool that needs more context overrides this.
+      def execution_context(server_context)
+        { lago: server_context[:lago] }
       end
 
       def audit(server_context, arguments, response, started_at)

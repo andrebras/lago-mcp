@@ -14,6 +14,20 @@ RSpec.describe McpServerFactory do
     )
   end
 
+  it "offers diff_environments only when a comparison environment is configured" do
+    compared = described_class.build(principal: "rspec", client: lago_client,
+                                     comparison: { lago: lago_client, environment: "PROD" })
+    names = compared.handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }).dig(:result, :tools).pluck(:name)
+
+    expect(listed_tools.pluck(:name)).not_to include("diff_environments")
+    expect(names).to include("diff_environments")
+  end
+
+  it "refuses a comparison environment with the same label" do
+    expect { described_class.build(principal: "rspec", client: lago_client, comparison: { environment: "TEST" }) }
+      .to raise_error(McpServerFactory::ConfigurationError, /must differ/)
+  end
+
   it "marks every tool as read-only and non-destructive" do
     expect(listed_tools.pluck(:annotations)).to all(include(readOnlyHint: true, destructiveHint: false))
   end
@@ -34,6 +48,27 @@ RSpec.describe McpServerFactory do
 
       expect { described_class.environment_label(config) }
         .to raise_error(McpServerFactory::ConfigurationError, /LAGO_ENVIRONMENT/)
+    end
+  end
+
+  describe ".comparison_from_config" do
+    def compare_config(**values)
+      ActiveSupport::OrderedOptions.new.merge!(api_url: "https://lago-compare.test/api/v1/", **values)
+    end
+
+    it "is off without LAGO_COMPARE_API_KEY" do
+      expect(described_class.comparison_from_config).to be_nil
+    end
+
+    it "builds a labelled client for the comparison environment" do
+      comparison = described_class.comparison_from_config(compare_config(api_key: "key", environment: " prod "))
+
+      expect(comparison).to include(environment: "PROD", lago: an_instance_of(LagoApi::Client))
+    end
+
+    it "refuses a comparison key without LAGO_COMPARE_ENVIRONMENT" do
+      expect { described_class.comparison_from_config(compare_config(api_key: "key", environment: "")) }
+        .to raise_error(McpServerFactory::ConfigurationError, /LAGO_COMPARE_ENVIRONMENT/)
     end
   end
 end
