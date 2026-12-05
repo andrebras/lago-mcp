@@ -25,6 +25,17 @@ module LagoApi
       @connection = build_connection(api_key:, base_url:, timeout:)
     end
 
+    # POST /subscriptions with an existing external_id: Lago upgrades or downgrades that subscription.
+    def change_plan(external_customer_id:, external_id:, plan_code:)
+      post("subscriptions", { subscription: { external_customer_id:, external_id:, plan_code: } })
+        .fetch("subscription")
+    end
+
+    # DELETE /subscriptions/:external_id terminates the active subscription (Lago keeps it, as terminated).
+    def terminate_subscription(external_id)
+      delete("subscriptions/#{escape(external_id)}").fetch("subscription")
+    end
+
     private
 
     attr_reader :connection

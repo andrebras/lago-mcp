@@ -54,12 +54,24 @@ module WriteHelpers
   end
 
   def write_tool_context(**overrides)
-    tool_context.merge(write: write_client, tokens: confirmation_tokens, write_tools: [FakeWriteTool], **overrides)
+    tool_context.merge(write: write_client, tokens: confirmation_tokens,
+                       write_tools: McpServerFactory::WRITE_TOOLS + [FakeWriteTool], **overrides)
   end
 
   def call_write_tool(tool, context: write_tool_context, **arguments)
     delivered = JSON.parse(JSON.generate(arguments), symbolize_names: true)
     tool.call(**delivered, server_context: context)
+  end
+
+  # Applies a preview the way a client does after a person confirmed it.
+  def apply_preview(preview_response, context: write_tool_context)
+    token = preview_response.structured_content.fetch(:confirmation_token)
+    call_write_tool(Tools::ApplyChange, context:, confirmation_token: token)
+  end
+
+  # Any request that is not a GET: previews must never make one.
+  def a_write_request
+    a_request(:any, /lago\.test/).with { |request| request.method != :get }
   end
 
   def stub_lago_write(method, path, body:, status: 200)

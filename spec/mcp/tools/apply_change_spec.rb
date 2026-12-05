@@ -29,7 +29,7 @@ RSpec.describe Tools::ApplyChange do
       expect(text_of(response)).to start_with("[TEST] Rename Acme Inc to Acme Corp\n\nNothing has changed yet.")
       expect(response.structured_content).to include(preview: { name: "Acme Corp" }, expires_in_seconds: 600)
       expect(text_of(response)).to end_with("confirmation_token: #{token_from(response)}")
-      expect(a_request(:any, /lago\.test/).with { |request| request.method != :get }).not_to have_been_made
+      expect(a_write_request).not_to have_been_made
     end
 
     it "audits the preview with its summary" do
