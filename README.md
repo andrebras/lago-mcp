@@ -44,6 +44,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `period_close` | "What did we invoice in November, with taxes per rate and credit notes, to reconcile with the books?" (finalized invoices only; reads at most 1,000 invoices and says when it stops) |
 | `metric_catalog` | "What does the `api_calls` metric count, and which property does it sum?" (aggregation, filters, rounding, recurring; up to 100 metrics) |
 | `webhook_status` | "Where does Lago send webhooks, and which events does each endpoint get?" (URLs shown as scheme and host only; Lago has no API for delivery attempts) |
+| `invoice_links` | "Send me the PDF of this invoice." (PDF, e-invoicing XML and Lago app links by Lago invoice ID; no customer portal or payment link, because Lago needs write access for those) |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.

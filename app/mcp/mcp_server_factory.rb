@@ -24,7 +24,8 @@ class McpServerFactory
     Tools::CreditsAndLiabilities,
     Tools::PeriodClose,
     Tools::MetricCatalog,
-    Tools::WebhookStatus
+    Tools::WebhookStatus,
+    Tools::InvoiceLinks
   ].freeze
 
   # Resources a client can attach as context; each serves what a read-only tool returns.
