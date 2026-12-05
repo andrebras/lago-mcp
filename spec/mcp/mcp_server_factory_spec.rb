@@ -11,7 +11,7 @@ RSpec.describe McpServerFactory do
     expect(listed_tools.pluck(:name)).to contain_exactly(
       "find_customer", "customer_overview", "customer_timeline", "explain_invoice", "list_subscriptions",
       "get_subscription", "current_usage", "upcoming_invoice", "plan_catalog", "billing_health", "revenue_report",
-      "receivables", "credits_and_liabilities", "period_close", "metric_catalog"
+      "receivables", "credits_and_liabilities", "period_close", "metric_catalog", "webhook_status"
     )
   end
 

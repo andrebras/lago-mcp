@@ -18,6 +18,7 @@ module LagoApi
     include Endpoints::Catalog
     include Endpoints::Logs
     include Endpoints::Analytics
+    include Endpoints::Webhooks
 
     DEFAULT_TIMEOUT = 10
     MAX_PER_PAGE = 100

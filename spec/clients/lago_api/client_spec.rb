@@ -15,6 +15,7 @@ RSpec.describe LagoApi::Client do
         activity_logs
         plans plan add_ons coupons coupon billable_metrics taxes
         mrr gross_revenue invoiced_usage overdue_balance invoice_collection
+        webhook_endpoints
       ]
     end
 
