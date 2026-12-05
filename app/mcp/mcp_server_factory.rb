@@ -54,10 +54,15 @@ class McpServerFactory
     Tools::TopUpWallet
   ].freeze
 
+  # Offered only in write mode too, but they hand out something sensitive instead of changing data, so they have
+  # no preview and do not go through apply_change.
+  WRITE_MODE_TOOLS = [Tools::CustomerPortalLink].freeze
+
   WRITE_INSTRUCTIONS = <<~TEXT.squish
     Write mode is on. Tools that are not marked read-only only preview a change and return a confirmation
     token; nothing changes until apply_change is called with it. Show every preview to the person you work
-    with, and call apply_change only after they explicitly confirm that exact change.
+    with, and call apply_change only after they explicitly confirm that exact change. The exception is
+    customer_portal_link: it returns a sensitive link directly. Call it only when the person asks for that link.
   TEXT
 
   # How the server reaches Lago, and whether write mode is on. Each part defaults to the configuration.
@@ -93,10 +98,10 @@ class McpServerFactory
   end
 
   # The read tools of the given groups (diff_environments too when a comparison environment is set), then the
-  # write tools only in write mode. Groups never filter the write tools: write mode alone decides.
+  # write tools and write-mode tools only in write mode. Groups never filter those: write mode alone decides.
   def self.tools(comparison, write, groups)
     tools = ToolGroups.filter(comparison ? TOOLS + [Tools::DiffEnvironments] : TOOLS, groups)
-    write ? tools + write.tools + [Tools::ApplyChange] : tools
+    write ? tools + write.tools + WRITE_MODE_TOOLS + [Tools::ApplyChange] : tools
   end
 
   def self.instructions(environment, write)
