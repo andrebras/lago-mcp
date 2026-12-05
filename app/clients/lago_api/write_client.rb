@@ -54,6 +54,17 @@ module LagoApi
       post("credit_notes", body).fetch("credit_note")
     end
 
+    # POST /applied_coupons with the coupon's own amount, frequency and duration.
+    def apply_coupon(external_customer_id:, coupon_code:)
+      post("applied_coupons", { applied_coupon: { external_customer_id:, coupon_code: } }).fetch("applied_coupon")
+    end
+
+    # POST /wallet_transactions. Credits are numeric strings, as Lago's schema asks.
+    def top_up_wallet(wallet_id:, paid_credits:, granted_credits:)
+      body = { wallet_transaction: { wallet_id:, paid_credits:, granted_credits: } }
+      post("wallet_transactions", body).fetch("wallet_transactions")
+    end
+
     private
 
     attr_reader :connection
