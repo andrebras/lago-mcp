@@ -36,11 +36,29 @@ module LagoApi
       delete("subscriptions/#{escape(external_id)}").fetch("subscription")
     end
 
+    # POST /invoices/:lago_id/void without a body: Lago only voids a finalized invoice that is not paid, and
+    # creates no credit note.
+    def void_invoice(lago_id)
+      post("invoices/#{escape(lago_id)}/void").fetch("invoice")
+    end
+
+    # POST /invoices/:lago_id/retry_payment asks the customer's payment provider to collect the invoice again.
+    def retry_invoice_payment(lago_id)
+      post("invoices/#{escape(lago_id)}/retry_payment")
+    end
+
+    # POST /credit_notes. items: [{ fee_id:, amount_cents: }], excluding taxes; the credit and refund amounts
+    # include taxes and together make the credit note's total.
+    def create_credit_note(invoice_id:, reason:, items:, credit_amount_cents:, refund_amount_cents:)
+      body = { credit_note: { invoice_id:, reason:, items:, credit_amount_cents:, refund_amount_cents: } }
+      post("credit_notes", body).fetch("credit_note")
+    end
+
     private
 
     attr_reader :connection
 
-    def post(path, body = {})
+    def post(path, body = nil)
       send_request(path) { connection.post(path, body) }
     end
 
