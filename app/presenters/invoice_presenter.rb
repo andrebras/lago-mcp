@@ -31,10 +31,10 @@ class InvoicePresenter
 
   def header
     customer = invoice["customer"] || {}
-    "Invoice #{invoice['number']} (#{invoice['invoice_type'] || 'invoice'}) " \
-      "for #{customer['name'].presence || customer['external_id'] || 'unknown customer'}\n" \
-      "Issued #{Formatting.date(invoice['issuing_date'])} · due #{Formatting.date(invoice['payment_due_date'])} · " \
-      "status #{invoice['status']} · payment #{invoice['payment_status']}#{overdue_note}"
+    "Invoice #{invoice["number"]} (#{invoice["invoice_type"] || "invoice"}) " \
+      "for #{customer["name"].presence || customer["external_id"] || "unknown customer"}\n" \
+      "Issued #{Formatting.date(invoice["issuing_date"])} · due #{Formatting.date(invoice["payment_due_date"])} · " \
+      "status #{invoice["status"]} · payment #{invoice["payment_status"]}#{overdue_note}"
   end
 
   def overdue_note
@@ -45,7 +45,7 @@ class InvoicePresenter
     lines = Array(invoice["fees"]).map do |fee|
       item = fee["item"] || {}
       name = item["invoice_display_name"].presence || item["name"].presence || item["code"] || "Fee"
-      "- #{name} [#{item['type'] || 'fee'}]: #{fee['units']} unit(s) → #{money(fee['amount_cents'])}"
+      "- #{name} [#{item["type"] || "fee"}]: #{fee["units"]} unit(s) → #{money(fee["amount_cents"])}"
     end
     lines.empty? ? "Fees: none listed" : "Fees:\n#{lines.join("\n")}"
   end
@@ -60,14 +60,14 @@ class InvoicePresenter
 
   def taxes
     lines = Array(invoice["applied_taxes"]).map do |tax|
-      "- #{tax['tax_name'] || tax['tax_code']} (#{tax['tax_rate']}%): #{money(tax['amount_cents'])}"
+      "- #{tax["tax_name"] || tax["tax_code"]} (#{tax["tax_rate"]}%): #{money(tax["amount_cents"])}"
     end
     "Taxes:\n#{lines.join("\n")}" if lines.any?
   end
 
   def totals
-    "Subtotal before tax: #{money(invoice['sub_total_excluding_taxes_amount_cents'])}\n" \
-      "Taxes: #{money(invoice['taxes_amount_cents'])}\n" \
-      "Total: #{money(invoice['total_amount_cents'])}"
+    "Subtotal before tax: #{money(invoice["sub_total_excluding_taxes_amount_cents"])}\n" \
+      "Taxes: #{money(invoice["taxes_amount_cents"])}\n" \
+      "Total: #{money(invoice["total_amount_cents"])}"
   end
 end

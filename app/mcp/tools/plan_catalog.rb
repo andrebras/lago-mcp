@@ -28,25 +28,25 @@ module Tools
       end
 
       def add_on_line(add_on)
-        "#{add_on['name']} (#{add_on['code']}): #{Formatting.money(add_on['amount_cents'], add_on['amount_currency'])}"
+        "#{add_on["name"]} (#{add_on["code"]}): #{Formatting.money(add_on["amount_cents"], add_on["amount_currency"])}"
       end
 
       def plan_line(plan)
         charges = Array(plan["charges"]).map do |charge|
-          "#{charge['billable_metric_code']} (#{charge['charge_model']})"
+          "#{charge["billable_metric_code"]} (#{charge["charge_model"]})"
         end
         price = Formatting.money(plan["amount_cents"], plan["amount_currency"])
-        line = "#{plan['name']} (#{plan['code']}): #{price} per #{plan['interval']}"
-        charges.empty? ? line : "#{line}; usage charges: #{charges.join(', ')}"
+        line = "#{plan["name"]} (#{plan["code"]}): #{price} per #{plan["interval"]}"
+        charges.empty? ? line : "#{line}; usage charges: #{charges.join(", ")}"
       end
 
       def coupon_line(coupon)
         value = if coupon["coupon_type"] == "percentage"
-                  "#{coupon['percentage_rate']}%"
+                  "#{coupon["percentage_rate"]}%"
                 else
                   Formatting.money(coupon["amount_cents"], coupon["amount_currency"])
                 end
-        "#{coupon['name']} (#{coupon['code']}): #{value}, #{coupon['frequency'] || 'once'}"
+        "#{coupon["name"]} (#{coupon["code"]}): #{value}, #{coupon["frequency"] || "once"}"
       end
 
       def section(title, records)

@@ -82,7 +82,9 @@ RSpec.describe LagoApi::Client do
     it "never puts the API key in error messages" do
       stub_lago("customers/acme", status: 401, body: {})
 
-      expect { client.customer("acme") }.to raise_error { |error| expect(error.message).not_to include("test-api-key") }
+      expect { client.customer("acme") }.to(raise_error do |error|
+        expect(error.message).not_to include("test-api-key")
+      end)
     end
   end
 
@@ -90,7 +92,7 @@ RSpec.describe LagoApi::Client do
     it "retries transient failures before giving up" do
       stub_request(:get, "#{LagoHelpers::BASE_URL}customers/acme")
         .to_return({ status: 503 }, { status: 200, body: { customer: customer_payload }.to_json,
-                                       headers: { "Content-Type" => "application/json" } })
+                                      headers: { "Content-Type" => "application/json" } })
 
       expect(lago_client(retries: 1).customer("acme")).to include("external_id" => "acme")
     end

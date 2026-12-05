@@ -55,8 +55,8 @@ module Tools
         return "No customers match \"#{query}\"." if matches.empty?
 
         lines = matches.map do |c|
-          "- #{c['name'].presence || '(no name)'} (external_id: #{c['external_id']}) " \
-            "· #{c['email'].presence || 'no email'} · #{c['currency'] || 'no currency'}"
+          "- #{c["name"].presence || "(no name)"} (external_id: #{c["external_id"]}) " \
+            "· #{c["email"].presence || "no email"} · #{c["currency"] || "no currency"}"
         end
         "#{matches.size} customer(s) match \"#{query}\":\n#{lines.join("\n")}"
       end
