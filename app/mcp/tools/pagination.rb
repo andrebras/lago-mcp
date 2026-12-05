@@ -38,10 +38,10 @@ module Tools
 
     def decode(cursor)
       data = JSON.parse(Base64.urlsafe_decode64(cursor))
-      page = data["page"] if data.is_a?(Hash)
-      raise ArgumentError unless page.is_a?(Integer) && page > 1 && data["filters"].is_a?(Hash)
+      raise ArgumentError unless data.is_a?(Hash) && data["page"].is_a?(Integer) && data["page"] > 1 &&
+                                 data["filters"].is_a?(Hash)
 
-      [page, data["filters"]]
+      data.values_at("page", "filters")
     rescue ArgumentError, JSON::ParserError
       raise Refused, "This cursor is not valid. Use the next_cursor of a previous answer, unchanged."
     end
