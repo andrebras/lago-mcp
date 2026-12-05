@@ -45,8 +45,9 @@ module LagoApi
       get("invoices/#{escape(lago_id)}").fetch("invoice")
     end
 
-    def invoices(external_customer_id: nil, status: nil, search_term: nil, per_page: MAX_PER_PAGE)
-      get("invoices", external_customer_id:, status:, search_term:, per_page:).fetch("invoices")
+    def invoices(external_customer_id: nil, status: nil, search_term: nil, issuing_date_from: nil,
+                 per_page: MAX_PER_PAGE)
+      get("invoices", external_customer_id:, status:, search_term:, issuing_date_from:, per_page:).fetch("invoices")
     end
 
     def current_usage(external_customer_id:, external_subscription_id:)
@@ -66,6 +67,12 @@ module LagoApi
 
     def applied_coupons(external_customer_id:, status: nil)
       get("applied_coupons", external_customer_id:, status:, per_page: MAX_PER_PAGE).fetch("applied_coupons")
+    end
+
+    # Needs a Lago premium licence and the API key's activity_log read permission; Lago answers 403 otherwise.
+    # No per_page: Lago's docs disagree on whether this endpoint accepts it, and the default page is 100.
+    def activity_logs(external_customer_id:, from_date: nil)
+      get("activity_logs", external_customer_id:, from_date:).fetch("activity_logs")
     end
 
     def plans
