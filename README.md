@@ -29,6 +29,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `customer_overview` | "What is Acme subscribed to, what do they owe, which coupons and credits do they have?" |
 | `explain_invoice` | "Why is invoice ACM-202611-001 this amount?" |
 | `list_subscriptions` | "Who is on the Pro plan?", "Which subscriptions change plan soon?" |
+| `get_subscription` | "When does subscription acme-pro renew, and is a plan change pending?" |
 | `current_usage` | "How much usage has Acme accrued this month?" |
 | `plan_catalog` | "What does the `pro_monthly` plan include?" |
 
