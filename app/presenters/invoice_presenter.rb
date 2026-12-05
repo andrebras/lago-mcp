@@ -9,17 +9,18 @@ class InvoicePresenter
     "progressive_billing_credit_amount_cents" => "Progressive billing credits"
   }.freeze
 
-  def initialize(invoice)
+  def initialize(invoice, credit_notes: [])
     @invoice = invoice
+    @credit_notes = credit_notes
   end
 
   def to_text
-    [header, fees, adjustments, taxes, totals].compact.join("\n\n")
+    [header, fees, adjustments, taxes, totals, CreditNotesSection.new(credit_notes).to_text].compact.join("\n\n")
   end
 
   private
 
-  attr_reader :invoice
+  attr_reader :invoice, :credit_notes
 
   def currency
     invoice["currency"]
@@ -45,14 +46,7 @@ class InvoicePresenter
   end
 
   def fees
-    lines = Array(invoice["fees"]).map { |fee| fee_line(fee) }
-    lines.empty? ? "Fees: none listed" : "Fees:\n#{lines.join("\n")}"
-  end
-
-  def fee_line(fee)
-    item = fee["item"] || {}
-    name = item["invoice_display_name"].presence || item["name"].presence || item["code"] || "Fee"
-    "- #{name} [#{item["type"] || "fee"}]: #{fee["units"]} unit(s) → #{money(fee["amount_cents"])}"
+    FeeBreakdown.new(invoice["fees"], currency).to_text
   end
 
   def adjustments

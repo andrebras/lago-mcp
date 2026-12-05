@@ -56,6 +56,11 @@ module LagoApi
       get("invoices", filters.merge(per_page:)).fetch("invoices")
     end
 
+    # invoice_number narrows the list to one invoice's credit notes (Lago filters on the related invoice number).
+    def credit_notes(external_customer_id: nil, invoice_number: nil, per_page: MAX_PER_PAGE)
+      get("credit_notes", external_customer_id:, invoice_number:, per_page:).fetch("credit_notes")
+    end
+
     def current_usage(external_customer_id:, external_subscription_id:)
       path = "customers/#{escape(external_customer_id)}/current_usage"
       get(path, external_subscription_id:).fetch("customer_usage")
