@@ -8,7 +8,8 @@ A read-only [Model Context Protocol](https://modelcontextprotocol.io) (MCP) serv
 Ask an AI assistant such as Claude *"what is Acme paying us, and why was their last invoice higher?"* and it answers
 from your live Lago account, without anyone writing queries or clicking through the Lago dashboard.
 
-> **Status: early.** Read-only tools only. Use it against a development Lago account first.
+> **Status: early.** Read-only tools; write tools exist but are off by default. Use it against a development
+> Lago account first.
 
 ## Contents
 
@@ -16,6 +17,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Running the HTTP server](#running-the-http-server)
+- [Write tools](#write-tools)
 - [Security model](#security-model)
 - [Development](#development)
 - [Roadmap](#roadmap)
@@ -177,6 +179,8 @@ All configuration comes from environment variables.
 | `LAGO_COMPARE_API_URL` | no | `LAGO_API_URL` | API URL of the comparison environment, when it lives in another region or on another host. |
 | `MCP_HTTP_TOKEN` | for HTTP | | Bearer token for the HTTP transport: a shared secret that clients send in the `Authorization` header. Without it, `/mcp` answers `503`. |
 | `MCP_ALLOWED_HOSTS` | for HTTP | loopback only | Comma-separated host names the HTTP server answers to, for example `lago-mcp.example.com`. |
+| `LAGO_MCP_WRITE` | no | `false` | `true` turns on the [write tools](#write-tools). Any other value keeps them off. |
+| `LAGO_MCP_WRITE_SECRET` | in write mode | | Secret that signs confirmation tokens, at least 32 characters (for example `openssl rand -hex 32`). The server refuses to start in write mode without it. Use the same value on every replica. |
 | `RAILS_MAX_THREADS` | no | `3` | Puma threads. |
 | `PORT` | no | `3000` | HTTP port. |
 
@@ -205,10 +209,53 @@ docker run -p 3000:3000 -e LAGO_API_KEY=... -e LAGO_ENVIRONMENT=dev -e MCP_HTTP_
   -e MCP_ALLOWED_HOSTS=localhost lago-mcp
 ```
 
+## Write tools
+
+> [!WARNING]
+> **Write tools change real billing data: subscriptions, invoices, credits.** They are **off by default** and
+> should stay off unless you need them.
+>
+> - Turning them on against a **production** Lago account needs review and approval first, from your
+>   Operations team or whoever owns billing. Do not switch them on for a production server on your own.
+> - The server can only do what its Lago API key allows. In write mode the key needs write permissions; where
+>   your Lago plan supports [API key permissions](https://getlago.com/docs/guide/security/api-keys), grant only
+>   the ones the write tools need, and keep a separate read-only key for read-only servers.
+> - Every preview and every applied change is written to the audit log.
+
+Set `LAGO_MCP_WRITE=true` and `LAGO_MCP_WRITE_SECRET` to turn them on. The server title then reads
+"Lago (write mode)" and its instructions start with the environment, for example `[PROD] write mode`.
+
+Every change takes two steps, so nothing changes before a person has seen exactly what will happen:
+
+1. **Preview.** Calling a write tool only reads from Lago (`GET` requests). It describes what would change and
+   returns a *confirmation token*.
+2. **Apply.** The `apply_change` tool takes that token and makes the change. The AI assistant is told to show
+   the preview to the person it works with and to call `apply_change` only after they explicitly confirm.
+
+The confirmation token is signed with `LAGO_MCP_WRITE_SECRET` and expires after 10 minutes. It holds the tool,
+its exact arguments, the Lago environment, the caller and a fingerprint of the Lago objects at preview time.
+`apply_change` refuses a token that was changed, has expired, comes from another environment or caller, or
+whose objects changed in Lago since the preview.
+
+Limits to know about:
+
+- **The token proves a preview happened, not that a person approved it.** The approval step happens in the MCP
+  client. Use clients that ask before calling tools that are not read-only.
+- **Caller binding is coarse for now.** Every HTTP caller shares one identity (`http-token`) until per-user
+  sign-in arrives, so a token works for any caller of the same server.
+- **Applying twice is blocked on a best-effort basis.** The server keeps no state, and Lago's API has no
+  idempotency key on these endpoints. Two checks stand in: the Lago objects must still match the preview,
+  which stops most repeats because the first apply changes them; and each server process remembers the tokens
+  it applied. Another replica does not share that memory, so a change that leaves the previewed objects as they
+  were could, in theory, be applied twice through two replicas within the 10 minutes.
+- **A timeout means "unknown", not "failed".** Writes are never retried. If Lago does not answer, check in Lago
+  before trying again.
+
 ## Security model
 
-- **Read-only by construction.** The Lago client only issues `GET` requests and a test fails if a write method is
-  added. A read-only Lago API key adds a second layer where your Lago plan supports it.
+- **Read-only by default.** The Lago client used by read tools only issues `GET` requests and a test fails if a
+  write method is added. Writes go through a separate client that exists only in write mode, and its spec lists
+  every allowed write endpoint. A read-only Lago API key adds a second layer where your Lago plan supports it.
 - **One environment per server.** Each server holds one API key, and every answer is labelled with its environment.
   If you configure a comparison environment (`LAGO_COMPARE_*`), the server holds a second key, for example a
   production key on a server labelled `dev`. Only `diff_environments` uses it, and its answers name both
@@ -258,13 +305,18 @@ If the tool needs a Lago call the client does not have yet, add a method to the 
 must be added to the list in the read-only guard spec (`spec/clients/lago_api/client_spec.rb`), which fails on any
 public client method it does not list and checks that each one sends only `GET` requests.
 
+A tool that changes data inherits from `Tools::WriteTool` instead and calls `writes "Title", destructive:`.
+`app/mcp/tools/write_tool.rb` lists what it implements: a read-only snapshot and preview, and the write itself,
+which goes through a new public method on `LagoApi::WriteClient` (add it to that client's spec list). Add the
+tool to `McpServerFactory::WRITE_TOOLS`, and assert in its spec that the preview makes no write request.
+
 ## Roadmap
 
 - **Hosted mode with per-user sign-in:** OAuth (the standard sign-in protocol MCP clients use) replacing the shared
   token, so people can add lago-mcp as a custom connector in Claude without installing anything.
 - **Tool groups:** smaller tool sets for different kinds of users, so each person only sees the tools they need.
 - **More read tools:** revenue and receivables reports.
-- **Write tools:** only with a preview-then-confirm flow, and only after review.
+- **Write tools:** the preview-then-confirm framework is in place (off by default, see [Write tools](#write-tools)).
 
 ## Contributing
 
