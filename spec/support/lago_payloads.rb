@@ -18,6 +18,8 @@ module LagoPayloads
     "sub_total_excluding_taxes_amount_cents" => 10_000,
     "taxes_amount_cents" => 2_300,
     "total_amount_cents" => 12_300,
+    "total_due_amount_cents" => 12_300,
+    "created_at" => "2026-11-01T00:00:00Z",
     "customer" => { "external_id" => "acme", "name" => "Acme Inc" },
     "fees" => [],
     "applied_taxes" => []

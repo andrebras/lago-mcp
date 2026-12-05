@@ -71,6 +71,25 @@ RSpec.describe LagoApi::Client do
     end
   end
 
+  describe "#invoices" do
+    it "sends the billing health filters as Lago query parameters" do
+      stub = stub_lago(
+        "invoices",
+        query: { "payment_overdue" => "true", "payment_status" => "failed", "issuing_date_from" => "2026-11-01",
+                 "per_page" => "100" },
+        body: { invoices: [invoice_payload] }
+      )
+
+      client.invoices(payment_overdue: true, payment_status: "failed", issuing_date_from: "2026-11-01")
+
+      expect(stub).to have_been_requested
+    end
+
+    it "refuses filters Lago does not know, instead of sending them" do
+      expect { client.invoices(overdue: true) }.to raise_error(ArgumentError, /overdue/)
+    end
+  end
+
   describe "error handling" do
     {
       404 => LagoApi::Error::NotFound,

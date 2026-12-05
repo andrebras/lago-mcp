@@ -12,6 +12,9 @@ module LagoApi
     DEFAULT_TIMEOUT = 10
     MAX_PER_PAGE = 100
     RETRY_STATUSES = [429, 500, 502, 503, 504].freeze
+    INVOICE_FILTERS = %i[
+      external_customer_id status search_term issuing_date_from payment_status payment_overdue
+    ].freeze
 
     # Builds a client from Rails configuration (see config/application.rb).
     def self.from_config(config = Rails.configuration.x.lago)
@@ -45,9 +48,12 @@ module LagoApi
       get("invoices/#{escape(lago_id)}").fetch("invoice")
     end
 
-    def invoices(external_customer_id: nil, status: nil, search_term: nil, issuing_date_from: nil,
-                 per_page: MAX_PER_PAGE)
-      get("invoices", external_customer_id:, status:, search_term:, issuing_date_from:, per_page:).fetch("invoices")
+    # Filters are Lago's GET /invoices query parameters; nil values are left out of the request.
+    def invoices(per_page: MAX_PER_PAGE, **filters)
+      unknown = filters.keys - INVOICE_FILTERS
+      raise ArgumentError, "Unknown invoice filter(s): #{unknown.join(", ")}" if unknown.any?
+
+      get("invoices", filters.merge(per_page:)).fetch("invoices")
     end
 
     def current_usage(external_customer_id:, external_subscription_id:)
