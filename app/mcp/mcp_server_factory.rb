@@ -28,6 +28,9 @@ class McpServerFactory
   RESOURCES = [Resources::Catalog].freeze
   RESOURCE_TEMPLATES = [Resources::Customer].freeze
 
+  # Ready-made requests people pick in their client; each only tells the model which tools to call.
+  PROMPTS = [Prompts::ExplainCharge, Prompts::PreflightPlanChange, Prompts::WeeklyBillingHealth].freeze
+
   INSTRUCTIONS = <<~TEXT.squish
     Access to Lago billing data for one environment, shown at the start of every answer
     (for example [PROD]). Start with find_customer when you only know a name or email. Amounts are in the
@@ -68,6 +71,7 @@ class McpServerFactory
       tools: tools(comparison, write),
       resources: RESOURCES,
       resource_templates: RESOURCE_TEMPLATES,
+      prompts: PROMPTS,
       server_context: { lago: client, environment:, principal:, comparison: }.merge(write_context(write))
     )
   end

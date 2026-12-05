@@ -56,6 +56,17 @@ calling a tool. Each one serves what a tool returns, labelled with the environme
 | `lago://customer/{external_id}` | The `customer_overview` snapshot of one customer. Percent-encode the external ID. |
 | `lago://catalog` | The `plan_catalog` pricing catalog. |
 
+### Prompts
+
+MCP prompts are ready-made requests you pick in your client, often as a slash command. A prompt does not read
+Lago itself: it tells the model which tools to call and how to present the answer.
+
+| Prompt | Arguments | What it does |
+|---|---|---|
+| `explain_charge` | `customer`, optional `invoice` (number or amount) | Finds the invoice and explains each part of the charge with `explain_invoice`. |
+| `preflight_plan_change` | `customer`, `target_plan` | Compares the current and target plans and the upcoming invoice, and lists risks, without changing anything. Uses `preview_plan_change` when that tool is offered. |
+| `weekly_billing_health` | none | A weekly report from `billing_health` and `receivables`. |
+
 ### Example output
 
 Asked for an overview of the customer `acme`, the `customer_overview` tool answers with text like this
@@ -307,7 +318,8 @@ Tests never call Lago: HTTP is stubbed at the boundary with [WebMock](https://gi
 app/clients/lago_api/   read-only Lago REST client and its errors
 app/mcp/tools/          one class per MCP tool, on top of Tools::BaseTool
 app/mcp/resources/      MCP resources, each serving a tool's answer (Resources::Reading)
-app/mcp/                McpServerFactory: wires tools, resources, environment and caller together
+app/mcp/prompts/        MCP prompts, on top of Prompts::BasePrompt
+app/mcp/                McpServerFactory: wires tools, resources, prompts, environment and caller together
 app/presenters/         turns Lago objects into readable text
 app/services/           AuditLog
 app/controllers/        HTTP transport (POST /mcp)
