@@ -57,6 +57,8 @@ RSpec.describe Prompts::BasePrompt do
   end
 
   it "builds the weekly billing health report from billing_health and receivables" do
-    expect(prompt_text("weekly_billing_health")).to include("Call billing_health", "Call receivables")
+    text = prompt_text("weekly_billing_health")
+
+    expect(text).to include("Call billing_health without since", "Call receivables")
   end
 end

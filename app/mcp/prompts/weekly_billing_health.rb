@@ -16,8 +16,8 @@ module Prompts
       <<~TEXT
         Write this week's billing health report.
 
-        1. Call billing_health with since set to 7 days ago, to see overdue invoices, failed payments, stale
-           drafts and invoices Lago failed to generate.
+        1. Call billing_health without since, so older problems still count: overdue invoices, failed payments,
+           stale drafts and invoices Lago failed to generate.
         2. Call receivables with months set to 3, to see the overdue balance and how much was collected.
 
         Answer as a short report for finance:
