@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require "faraday"
+
+module LagoApi
+  # The only code that changes billing data in Lago. It is built only in write mode (LAGO_MCP_WRITE=true) and
+  # only apply_change uses it, after a person confirmed a preview. Each public method is one Lago write
+  # endpoint, and a spec lists them all, so a new one cannot slip in unnoticed.
+  #
+  # Unlike the read client it never retries: a write that timed out may still have happened in Lago, and
+  # sending it again could make the change twice.
+  class WriteClient
+    DEFAULT_TIMEOUT = 20
+
+    # Raised when Lago did not answer (timeout, dropped connection): the change may or may not have been made.
+    class OutcomeUnknown < Error; end
+
+    def self.from_config(config = Rails.configuration.x.lago)
+      raise ArgumentError, "LAGO_API_KEY is not set" if config.api_key.blank?
+
+      new(api_key: config.api_key, base_url: config.api_url)
+    end
+
+    def initialize(api_key:, base_url:, timeout: DEFAULT_TIMEOUT)
+      @connection = build_connection(api_key:, base_url:, timeout:)
+    end
+
+    private
+
+    attr_reader :connection
+
+    def post(path, body = {})
+      send_request(path) { connection.post(path, body) }
+    end
+
+    def delete(path, params = {})
+      send_request(path) { connection.delete(path, params.compact) }
+    end
+
+    # A connection can drop after Lago received the request, so a dropped connection is not a safe failure either.
+    def send_request(path)
+      yield.body
+    rescue Faraday::TimeoutError, Faraday::ConnectionFailed
+      raise OutcomeUnknown, "Lago did not answer, so the change may or may not have been made. " \
+                            "Check in Lago before trying again."
+    rescue Faraday::Error => e
+      raise Error.from_faraday(e, path)
+    end
+
+    def escape(value)
+      ERB::Util.url_encode(value.to_s)
+    end
+
+    def build_connection(api_key:, base_url:, timeout:)
+      Faraday.new(
+        url: base_url,
+        headers: { "Authorization" => "Bearer #{api_key}", "User-Agent" => "lago-mcp/#{LagoMcp::VERSION}" },
+        request: { timeout:, open_timeout: timeout }
+      ) do |faraday|
+        faraday.request :json
+        faraday.response :raise_error
+        faraday.response :json
+      end
+    end
+  end
+end

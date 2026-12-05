@@ -27,6 +27,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   issued in a period and active coupons. Each list is read up to 500 records, and the answer says when it is capped.
 - `period_close` tool: one month's finalized invoices and credit notes, with totals and taxes per rate per currency,
   for reconciliation with the accounting system. It reads at most 1,000 invoices and says when it is capped.
+- Write mode, off by default (`LAGO_MCP_WRITE=true` with `LAGO_MCP_WRITE_SECRET`): a separate Lago write client,
+  a base class for write tools that only preview, and `apply_change`, which makes a previewed change from a
+  signed, expiring confirmation token. Previews and applied changes are audited.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.

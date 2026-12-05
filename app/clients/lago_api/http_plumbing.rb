@@ -4,29 +4,12 @@ require "faraday"
 require "faraday/retry"
 
 module LagoApi
-  # The HTTP side of LagoApi::Client: the Faraday connection, error translation and path escaping.
+  # The HTTP side of LagoApi::Client: the Faraday connection and path escaping (errors: LagoApi::Error).
   # Private helpers only; the public, read-only methods live in LagoApi::Endpoints.
   module HttpPlumbing
     RETRY_STATUSES = [429, 500, 502, 503, 504].freeze
 
     private
-
-    # Ordered from most to least specific: Faraday::TimeoutError is a Faraday::ServerError.
-    def translate(error, path)
-      case error
-      when Faraday::ResourceNotFound then Error::NotFound.new("Lago has no object at #{path}.")
-      when Faraday::UnauthorizedError, Faraday::ForbiddenError
-        Error::Unauthorized.new("Lago refused the API key. Check LAGO_API_KEY and its permissions.")
-      when Faraday::TooManyRequestsError then Error::RateLimited.new("Lago rate limit reached. Try again shortly.")
-      when Faraday::ClientError
-        Error::RequestFailed.new("Lago rejected the request to #{path} (HTTP #{status_of(error)}).")
-      else Error::Unavailable.new("Lago is unavailable (#{error.class.name.demodulize}). Try again shortly.")
-      end
-    end
-
-    def status_of(error)
-      error.response&.dig(:status) || "no status"
-    end
 
     def escape(value)
       ERB::Util.url_encode(value.to_s)

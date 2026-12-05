@@ -43,7 +43,7 @@ module LagoApi
     def get(path, params = {})
       connection.get(path, params.compact).body
     rescue Faraday::Error => e
-      raise translate(e, path)
+      raise Error.from_faraday(e, path)
     end
   end
 end

@@ -43,6 +43,32 @@ RSpec.describe McpServerFactory do
     expect(result.dig(:result, :content, 0, :text)).to start_with("[TEST]")
   end
 
+  describe "write mode" do
+    let(:tool_names) { listed_tools.pluck(:name) }
+
+    it "is off by default: no write tool and no apply_change" do
+      expect(tool_names).not_to include("apply_change", "fake_write")
+      expect(server.title).to eq("Lago (read-only)")
+      expect(server.instructions).to include("Nothing here can change billing data.")
+    end
+
+    context "when switched on" do
+      subject(:server) { described_class.build(principal: "rspec", client: lago_client, write: write_mode) }
+
+      it "adds the write tools and apply_change, marked as not read-only" do
+        write_tools = listed_tools.select { |tool| tool[:name].in?(%w[fake_write apply_change]) }
+
+        expect(write_tools.size).to eq(2)
+        expect(write_tools.pluck(:annotations)).to all(include(readOnlyHint: false))
+      end
+
+      it "shows write mode in the title and the instructions" do
+        expect(server.title).to eq("Lago (write mode)")
+        expect(server.instructions).to start_with("[TEST] write mode.").and include("explicitly confirm")
+      end
+    end
+  end
+
   describe ".environment_label" do
     it "refuses to start without LAGO_ENVIRONMENT" do
       config = ActiveSupport::OrderedOptions.new.merge!(environment: " ")

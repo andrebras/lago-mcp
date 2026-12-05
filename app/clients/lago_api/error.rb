@@ -18,5 +18,28 @@ module LagoApi
 
     # Lago rejected the request (other HTTP 4xx, for example an invalid filter).
     class RequestFailed < Error; end
+
+    # The HTTP status Lago answered with, when there was an answer (for the audit log).
+    attr_reader :status
+
+    def initialize(message = nil, status: nil)
+      super(message)
+      @status = status
+    end
+
+    # Turns a Faraday failure on `path` into one of the errors above.
+    # Ordered from most to least specific: Faraday::TimeoutError is a Faraday::ServerError.
+    def self.from_faraday(error, path)
+      status = error.response&.dig(:status)
+      case error
+      when Faraday::ResourceNotFound then NotFound.new("Lago has no object at #{path}.", status:)
+      when Faraday::UnauthorizedError, Faraday::ForbiddenError
+        Unauthorized.new("Lago refused the API key. Check LAGO_API_KEY and its permissions.", status:)
+      when Faraday::TooManyRequestsError then RateLimited.new("Lago rate limit reached. Try again shortly.", status:)
+      when Faraday::ClientError
+        RequestFailed.new("Lago rejected the request to #{path} (HTTP #{status || "no status"}).", status:)
+      else Unavailable.new("Lago is unavailable (#{error.class.name.demodulize}). Try again shortly.", status:)
+      end
+    end
   end
 end

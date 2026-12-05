@@ -231,7 +231,7 @@ RSpec.describe LagoApi::Client do
       it "raises #{error_class.name.demodulize} on HTTP #{status}" do
         stub_lago("customers/acme", status:, body: { error: "nope" })
 
-        expect { client.customer("acme") }.to raise_error(error_class)
+        expect { client.customer("acme") }.to raise_error(error_class) { |error| expect(error.status).to eq(status) }
       end
     end
 
