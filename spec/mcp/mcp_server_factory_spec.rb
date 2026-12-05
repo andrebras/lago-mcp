@@ -56,7 +56,7 @@ RSpec.describe McpServerFactory do
     let(:tool_names) { listed_tools.pluck(:name) }
 
     it "is off by default: no write tool and no apply_change" do
-      expect(tool_names).not_to include("apply_change", "fake_write")
+      expect(tool_names).not_to include("apply_change", "fake_write", "customer_portal_link")
       expect(server.title).to eq("Lago (read-only)")
       expect(server.instructions).to include("Nothing here can change billing data.")
     end
@@ -64,10 +64,10 @@ RSpec.describe McpServerFactory do
     context "when switched on" do
       subject(:server) { described_class.build(principal: "rspec", client: lago_client, write: write_mode) }
 
-      it "adds the write tools and apply_change, marked as not read-only" do
-        write_tools = listed_tools.select { |tool| tool[:name].in?(%w[fake_write apply_change]) }
+      it "adds the write tools, customer_portal_link and apply_change, marked as not read-only" do
+        write_tools = listed_tools.select { |tool| tool[:name].in?(%w[fake_write customer_portal_link apply_change]) }
 
-        expect(write_tools.size).to eq(2)
+        expect(write_tools.size).to eq(3)
         expect(write_tools.pluck(:annotations)).to all(include(readOnlyHint: false))
       end
 

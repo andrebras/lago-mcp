@@ -294,6 +294,14 @@ its exact arguments, the Lago environment, the caller and a fingerprint of the L
 `apply_change` refuses a token that was changed, has expired, comes from another environment or caller, or
 whose objects changed in Lago since the preview.
 
+One tool in write mode works differently. **`customer_portal_link`** returns the link to a customer's Lago
+customer portal. It changes nothing in Lago, so it has no preview and no confirmation token, but the link is
+sensitive: whoever holds it can update the customer's details and top up their wallets without signing in.
+That is why it is offered only in write mode, is marked as not read-only and destructive (so MCP clients that
+ask before such tools will ask), and needs an API key with write permission on customers. Every call is
+written to the audit log with the customer ID; the link itself is never logged. Share a portal link only with
+the customer it belongs to.
+
 Limits to know about:
 
 - **The token proves a preview happened, not that a person approved it.** The approval step happens in the MCP
