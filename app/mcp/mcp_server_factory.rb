@@ -19,7 +19,8 @@ class McpServerFactory
     Tools::BillingHealth,
     Tools::RevenueReport,
     Tools::Receivables,
-    Tools::CreditsAndLiabilities
+    Tools::CreditsAndLiabilities,
+    Tools::PeriodClose
   ].freeze
 
   INSTRUCTIONS = <<~TEXT.squish

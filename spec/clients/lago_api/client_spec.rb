@@ -10,7 +10,7 @@ RSpec.describe LagoApi::Client do
       %i[
         customer customers current_usage projected_usage
         subscriptions subscription
-        invoice invoices credit_notes credit_note_pages
+        invoice invoices invoice_pages credit_notes credit_note_pages
         wallets applied_coupons wallet_pages applied_coupon_pages
         activity_logs
         plans add_ons coupons billable_metrics taxes
@@ -89,6 +89,21 @@ RSpec.describe LagoApi::Client do
   end
 
   describe "paged lists" do
+    it "filters invoices by status and issuing date" do
+      stub = stub_lago(
+        "invoices",
+        query: { "status" => "finalized", "issuing_date_from" => "2026-11-01", "issuing_date_to" => "2026-11-30",
+                 "page" => "1", "per_page" => "100" },
+        body: { invoices: [invoice_payload] }
+      )
+
+      result = client.invoice_pages(max_pages: 1, status: "finalized", issuing_date_from: "2026-11-01",
+                                    issuing_date_to: "2026-11-30")
+
+      expect(result.records.size).to eq(1)
+      expect(stub).to have_been_requested
+    end
+
     def page_body(key, records, next_page:, total_count:)
       { key => records, meta: { next_page:, total_count: } }
     end

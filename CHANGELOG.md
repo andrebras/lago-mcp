@@ -25,6 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   from Lago's analytics (refreshed once a day). Invoice collection needs a Lago premium licence.
 - `credits_and_liabilities` tool: money owed to customers, per currency: active wallet balances, credit notes
   issued in a period and active coupons. Each list is read up to 500 records, and the answer says when it is capped.
+- `period_close` tool: one month's finalized invoices and credit notes, with totals and taxes per rate per currency,
+  for reconciliation with the accounting system. It reads at most 1,000 invoices and says when it is capped.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
