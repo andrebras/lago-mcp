@@ -37,7 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `apply_coupon` and `top_up_wallet` write tools.
 - `metric_catalog` tool: billable metric definitions (aggregation type, event property, filters, rounding, expression
   and whether units carry over to the next period), up to 100 metrics.
-- `webhook_status` tool: the configured webhook endpoints (URL without query string or credentials, signature
+- `webhook_status` tool: the configured webhook endpoints (URL scheme and host only, signature
   algorithm, event types). Lago has no API for delivery attempts, and the answer says so.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.

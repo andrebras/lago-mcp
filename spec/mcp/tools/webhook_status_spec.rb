@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe Tools::WebhookStatus do
   let(:endpoints) do
     [
-      { "lago_id" => "w1", "name" => "Billing sync", "webhook_url" => "https://user:pw@hooks.acme.test/lago?token=secret",
+      { "lago_id" => "w1", "name" => "Billing sync", "webhook_url" => "https://user:pw@hooks.acme.test/T0/secret?token=secret",
         "signature_algo" => "hmac", "event_types" => nil, "created_at" => "2026-01-10T09:00:00Z",
         "signing_keys" => ["whsec_should_not_leak"] },
       { "lago_id" => "w2", "name" => nil, "webhook_url" => "http://localhost:4000/hooks",
@@ -22,8 +22,8 @@ RSpec.describe Tools::WebhookStatus do
 
     expect(text).to include(
       "3 webhook endpoint(s):\n" \
-      "- Billing sync: https://hooks.acme.test/lago (signature hmac, since 2026-01-10) receives all event types\n" \
-      "- http://localhost:4000/hooks (signature jwt, since -) receives invoice.created, invoice.voided\n" \
+      "- Billing sync: https://hooks.acme.test (signature hmac, since 2026-01-10) receives all event types\n" \
+      "- http://localhost:4000 (signature jwt, since -) receives invoice.created, invoice.voided\n" \
       "- (URL not shown: it could not be read safely) (signature -, since -) receives no event types",
       "does not expose webhook delivery attempts"
     )

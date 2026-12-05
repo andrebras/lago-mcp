@@ -11,7 +11,7 @@ module Tools
     read_only "Webhook endpoints"
     description <<~TEXT.squish
       The webhook endpoints configured in this Lago environment: where Lago sends its webhooks
-      (scheme, host and path only; query strings are hidden because they often hold tokens), the
+      (scheme and host only; the path and query string are hidden because they often hold tokens), the
       signature algorithm, and which event types each one receives. Use it for "where do Lago
       webhooks go?" or "is anything subscribed to invoice.created?". It cannot show delivery
       attempts or failures: Lago's API has no endpoint for them.
@@ -27,7 +27,7 @@ module Tools
         ToolResult.new(text: render(endpoints), data: { webhook_endpoints: endpoints, delivery_attempts: nil })
       end
 
-      # Only these fields leave the tool: never signing keys, and never the URL's query string or credentials.
+      # Only these fields leave the tool: never signing keys, and never the URL's path, query string or credentials.
       def summarize(endpoint)
         {
           lago_id: endpoint["lago_id"], name: endpoint["name"], url: safe_url(endpoint["webhook_url"]),
@@ -40,7 +40,7 @@ module Tools
         uri = URI.parse(url.to_s)
         return UNSAFE_URL if uri.host.blank?
 
-        "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}#{uri.path}"
+        "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
       rescue URI::InvalidURIError
         UNSAFE_URL
       end
