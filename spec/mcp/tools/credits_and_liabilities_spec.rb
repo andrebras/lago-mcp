@@ -110,7 +110,7 @@ RSpec.describe Tools::CreditsAndLiabilities do
   it "answers with an error when no list is available" do
     %w[wallets credit_notes applied_coupons].each { |path| stub_lago(path, status: 403, body: {}) }
 
-    response = call_tool(described_class, external_customer_id: "acme")
+    response = call_tool(described_class, **november)
 
     expect(response.error?).to be(true)
     expect(text_of(response)).to include("Wallets: Lago refused the API key", "Coupons: Lago refused")

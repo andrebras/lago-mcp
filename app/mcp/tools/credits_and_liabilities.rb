@@ -54,11 +54,17 @@ module Tools
         requests(lago, period, customer).each do |name, request|
           sections[name] = request.call
         rescue LagoApi::Error::Unauthorized, LagoApi::Error::RequestFailed => e
-          failures[name] = name == :wallets && customer.nil? ? "#{e.message} #{WALLETS_HINT}" : e.message
+          failures[name] = failure_message(name, e, customer)
         end
         raise LagoApi::Error::RequestFailed, all_failed(failures) if sections.empty?
 
         [sections, failures]
+      end
+
+      # A rejected organization-wide wallet list (not a refused key) points to a Lago version without it.
+      def failure_message(name, error, customer)
+        hint = name == :wallets && customer.nil? && error.is_a?(LagoApi::Error::RequestFailed)
+        hint ? "#{error.message} #{WALLETS_HINT}" : error.message
       end
 
       def all_failed(failures)
