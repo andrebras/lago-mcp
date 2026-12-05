@@ -10,8 +10,8 @@ RSpec.describe LagoApi::Client do
       %i[
         customer customers current_usage projected_usage
         subscriptions subscription
-        invoice invoices credit_notes
-        wallets applied_coupons
+        invoice invoices credit_notes credit_note_pages
+        wallets applied_coupons wallet_pages applied_coupon_pages
         activity_logs
         plans add_ons coupons billable_metrics taxes
         mrr gross_revenue invoiced_usage overdue_balance invoice_collection
@@ -85,6 +85,47 @@ RSpec.describe LagoApi::Client do
       stub_lago("analytics/invoice_collection", query: {}, body: { invoice_collections: [] })
 
       expect(client.invoice_collection).to eq([])
+    end
+  end
+
+  describe "paged lists" do
+    def page_body(key, records, next_page:, total_count:)
+      { key => records, meta: { next_page:, total_count: } }
+    end
+
+    it "follows Lago's pages and stops at the last one" do
+      stub_lago("wallets", query: { "page" => "1", "per_page" => "100" },
+                           body: page_body(:wallets, [{ "lago_id" => "w1" }], next_page: 2, total_count: 2))
+      stub_lago("wallets", query: { "page" => "2", "per_page" => "100" },
+                           body: page_body(:wallets, [{ "lago_id" => "w2" }], next_page: nil, total_count: 2))
+
+      expect(client.wallet_pages(max_pages: 5)).to have_attributes(
+        records: [{ "lago_id" => "w1" }, { "lago_id" => "w2" }], total_count: 2, capped: false
+      )
+    end
+
+    it "says when it stopped before the last page" do
+      stub = stub_lago("applied_coupons", query: { "status" => "active", "page" => "1", "per_page" => "100" },
+                                          body: page_body(:applied_coupons, [{}], next_page: 2, total_count: 150))
+
+      result = client.applied_coupon_pages(max_pages: 1, status: "active")
+
+      expect(result).to have_attributes(total_count: 150, capped: true)
+      expect(stub).to have_been_requested.once
+    end
+
+    it "filters credit notes by issuing date, and counts records when Lago sends no meta" do
+      stub = stub_lago(
+        "credit_notes",
+        query: { "issuing_date_from" => "2026-11-01", "issuing_date_to" => "2026-11-30", "page" => "1",
+                 "per_page" => "100" },
+        body: { credit_notes: [{}] }
+      )
+
+      result = client.credit_note_pages(max_pages: 2, issuing_date_from: "2026-11-01", issuing_date_to: "2026-11-30")
+
+      expect(result).to have_attributes(records: [{}], total_count: 1, capped: false)
+      expect(stub).to have_been_requested
     end
   end
 

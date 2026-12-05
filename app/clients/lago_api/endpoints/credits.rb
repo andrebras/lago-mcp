@@ -11,6 +11,16 @@ module LagoApi
       def applied_coupons(external_customer_id:, status: nil)
         get("applied_coupons", external_customer_id:, status:, per_page: Client::MAX_PER_PAGE).fetch("applied_coupons")
       end
+
+      # Paged lists for organization-wide reports. Each reads at most max_pages pages of Client::MAX_PER_PAGE records.
+      # Lago lists every wallet of the organization when no customer is given (on Lago versions that support it).
+      def wallet_pages(max_pages:, external_customer_id: nil)
+        get_pages("wallets", "wallets", { external_customer_id: }, max_pages)
+      end
+
+      def applied_coupon_pages(max_pages:, status: nil, external_customer_id: nil)
+        get_pages("applied_coupons", "applied_coupons", { status:, external_customer_id: }, max_pages)
+      end
     end
   end
 end
