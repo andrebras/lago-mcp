@@ -35,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `issue_credit_note`, `void_invoice` and `retry_invoice_payment` write tools. The credit note preview uses
   Lago's credit note estimate, which stores nothing.
 - `apply_coupon` and `top_up_wallet` write tools.
+- `metric_catalog` tool: billable metric definitions (aggregation type, event property, filters, rounding, expression
+  and whether units carry over to the next period), up to 100 metrics.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.

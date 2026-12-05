@@ -42,6 +42,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `receivables` | "How much is overdue, and how much of last month's invoicing have we collected?" (Lago analytics, refreshed daily; collection needs a Lago premium licence) |
 | `credits_and_liabilities` | "How much prepaid credit, credit note credit and coupon value do we owe customers?" (totals per currency; each list reads at most 500 records and says when it stops) |
 | `period_close` | "What did we invoice in November, with taxes per rate and credit notes, to reconcile with the books?" (finalized invoices only; reads at most 1,000 invoices and says when it stops) |
+| `metric_catalog` | "What does the `api_calls` metric count, and which property does it sum?" (aggregation, filters, rounding, recurring; up to 100 metrics) |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
