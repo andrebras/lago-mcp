@@ -24,6 +24,10 @@ class McpServerFactory
     Tools::PeriodClose
   ].freeze
 
+  # Resources a client can attach as context; each serves what a read-only tool returns.
+  RESOURCES = [Resources::Catalog].freeze
+  RESOURCE_TEMPLATES = [Resources::Customer].freeze
+
   INSTRUCTIONS = <<~TEXT.squish
     Access to Lago billing data for one environment, shown at the start of every answer
     (for example [PROD]). Start with find_customer when you only know a name or email. Amounts are in the
@@ -62,6 +66,8 @@ class McpServerFactory
       version: LagoMcp::VERSION,
       instructions: instructions(environment, write),
       tools: tools(comparison, write),
+      resources: RESOURCES,
+      resource_templates: RESOURCE_TEMPLATES,
       server_context: { lago: client, environment:, principal:, comparison: }.merge(write_context(write))
     )
   end

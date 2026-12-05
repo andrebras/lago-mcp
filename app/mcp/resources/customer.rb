@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+module Resources
+  # lago://customer/{external_id}: the customer_overview snapshot of one customer, for clients that attach
+  # resources as context.
+  class Customer < MCP::ResourceTemplate
+    extend Reading
+
+    uri_template "lago://customer/{external_id}"
+    resource_template_name "customer"
+    title "Customer overview"
+    description <<~TEXT.squish
+      Billing snapshot for one customer, the same as the customer_overview tool: details, subscriptions, current
+      usage, wallets, coupons, recent invoices and the unpaid balance. Percent-encode the external ID.
+    TEXT
+    mime_type "text/plain"
+
+    # Template values arrive percent-encoded; Lago knows the customer by the decoded external ID.
+    def self.contents(server_context:, external_id:)
+      read_tool(server_context, uri: "lago://customer/#{external_id}", tool: Tools::CustomerOverview,
+                                arguments: { external_customer_id: URI.decode_uri_component(external_id) })
+    end
+  end
+end

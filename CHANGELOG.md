@@ -44,4 +44,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - MIT License.
 - `customer_timeline` tool: a customer's invoices, subscription changes and Lago activity logs in time order.
 - `billing_health` tool: overdue invoices, failed payments, stale drafts and failed invoices, with alerts for automation.
+- MCP resources `lago://customer/{external_id}` (the `customer_overview` snapshot) and `lago://catalog` (the
+  `plan_catalog`), labelled with the environment and audit-logged as `mcp.resource_read`.
 - CI: RSpec with coverage, RuboCop, Brakeman, bundler-audit, gitleaks, CodeQL and a Docker build.

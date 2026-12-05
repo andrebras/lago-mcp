@@ -46,6 +46,16 @@ from your live Lago account, without anyone writing queries or clicking through 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.
 
+### Resources
+
+MCP resources are read-only documents a client can attach to a conversation as context, instead of the model
+calling a tool. Each one serves what a tool returns, labelled with the environment, as text and as JSON.
+
+| Resource | Serves |
+|---|---|
+| `lago://customer/{external_id}` | The `customer_overview` snapshot of one customer. Percent-encode the external ID. |
+| `lago://catalog` | The `plan_catalog` pricing catalog. |
+
 ### Example output
 
 Asked for an overview of the customer `acme`, the `customer_overview` tool answers with text like this
@@ -272,7 +282,8 @@ Limits to know about:
   environments. Make that key read-only where your Lago plan allows, and configure it only where you would
   trust the server with both environments.
 - **Audit log.** Every tool call writes one JSON log line (`"event":"mcp.tool_call"`) with the caller, tool,
-  environment, arguments, outcome and duration. Free-text searches are redacted. Logs go to stderr.
+  environment, arguments, outcome and duration. Every resource read writes the same line with
+  `"event":"mcp.resource_read"` and the resource name. Free-text searches are redacted. Logs go to stderr.
 - **No secrets in answers or errors.** Error messages never include the API key or raw Lago responses.
 - **HTTP is off by default.** It needs `MCP_HTTP_TOKEN`, and the MCP SDK rejects unexpected `Host`/`Origin` headers.
 
@@ -295,7 +306,8 @@ Tests never call Lago: HTTP is stubbed at the boundary with [WebMock](https://gi
 ```
 app/clients/lago_api/   read-only Lago REST client and its errors
 app/mcp/tools/          one class per MCP tool, on top of Tools::BaseTool
-app/mcp/                McpServerFactory: wires tools, environment and caller together
+app/mcp/resources/      MCP resources, each serving a tool's answer (Resources::Reading)
+app/mcp/                McpServerFactory: wires tools, resources, environment and caller together
 app/presenters/         turns Lago objects into readable text
 app/services/           AuditLog
 app/controllers/        HTTP transport (POST /mcp)
