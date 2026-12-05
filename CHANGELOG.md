@@ -13,4 +13,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
+- MIT License.
 - CI: RSpec with coverage, RuboCop, Brakeman, bundler-audit, gitleaks, CodeQL and a Docker build.
