@@ -30,6 +30,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Write mode, off by default (`LAGO_MCP_WRITE=true` with `LAGO_MCP_WRITE_SECRET`): a separate Lago write client,
   a base class for write tools that only preview, and `apply_change`, which makes a previewed change from a
   signed, expiring confirmation token. Previews and applied changes are audited.
+- `change_subscription` write tool: previews a plan change (upgrade or downgrade, as Lago will treat it) or a
+  termination of one subscription.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.
