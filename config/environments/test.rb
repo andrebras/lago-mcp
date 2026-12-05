@@ -12,6 +12,9 @@ Rails.application.configure do
   config.x.lago.api_key = "test-api-key"
   config.x.lago.api_url = "https://lago.test/api/v1/"
   config.x.lago.environment = "test"
+  config.x.lago_compare.api_key = nil
+  config.x.lago_compare.api_url = "https://lago-compare.test/api/v1/"
+  config.x.lago_compare.environment = nil
   config.x.mcp.http_token = "test-http-token"
   config.x.mcp.allowed_hosts = ["www.example.com"]
 end

@@ -25,6 +25,11 @@ module LagoMcp
     config.x.lago.api_url = ENV.fetch("LAGO_API_URL", "https://api.getlago.com/api/v1/")
     config.x.lago.environment = ENV.fetch("LAGO_ENVIRONMENT", nil)
 
+    # Optional second Lago environment, read only by the diff_environments tool. Off unless the key is set.
+    config.x.lago_compare.api_key = ENV.fetch("LAGO_COMPARE_API_KEY", nil)
+    config.x.lago_compare.api_url = ENV.fetch("LAGO_COMPARE_API_URL", config.x.lago.api_url)
+    config.x.lago_compare.environment = ENV.fetch("LAGO_COMPARE_ENVIRONMENT", nil)
+
     # HTTP transport. Disabled unless a bearer token is configured.
     config.x.mcp.http_token = ENV.fetch("MCP_HTTP_TOKEN", nil)
     config.x.mcp.allowed_hosts = ENV.fetch("MCP_ALLOWED_HOSTS", "").split(",").map(&:strip).reject(&:empty?)
