@@ -44,6 +44,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   all need write access in Lago.
 - `trace_event` tool: traces a usage event by transaction ID: whether Lago received it, which billable metric it
   matches, and whether the subscription's current usage shows units for that metric (best effort).
+- `preview_plan_change` tool: an estimate of what switching a subscription to another plan would cost in the current
+  period, from the plans' fixed fees and Lago's upgrade and downgrade rules. It is built from read-only calls, not
+  from Lago's invoice preview.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.

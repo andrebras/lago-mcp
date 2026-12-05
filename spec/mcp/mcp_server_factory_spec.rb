@@ -12,7 +12,7 @@ RSpec.describe McpServerFactory do
       "find_customer", "customer_overview", "customer_timeline", "explain_invoice", "list_subscriptions",
       "get_subscription", "current_usage", "upcoming_invoice", "plan_catalog", "billing_health", "revenue_report",
       "receivables", "credits_and_liabilities", "period_close", "metric_catalog", "webhook_status", "invoice_links",
-      "trace_event"
+      "trace_event", "preview_plan_change"
     )
   end
 

@@ -26,7 +26,8 @@ class McpServerFactory
     Tools::MetricCatalog,
     Tools::WebhookStatus,
     Tools::InvoiceLinks,
-    Tools::TraceEvent
+    Tools::TraceEvent,
+    Tools::PreviewPlanChange
   ].freeze
 
   # Resources a client can attach as context; each serves what a read-only tool returns.
