@@ -75,7 +75,7 @@ RSpec.describe McpServerFactory do
         support = described_class.build(principal: "rspec", groups: ["support"], client: lago_client, write: write_mode)
         names = support.handle({ jsonrpc: "2.0", id: 1, method: "tools/list" }).dig(:result, :tools).pluck(:name)
 
-        expect(names).to include("fake_write", "apply_change")
+        expect(names).to include("fake_write", "customer_portal_link", "apply_change")
         expect(names).not_to include("revenue_report")
       end
 
