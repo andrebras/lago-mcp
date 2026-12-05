@@ -38,6 +38,7 @@ from your live Lago account, without anyone writing queries or clicking through 
 | `diff_environments` | "Which plans or prices differ between DEV and PROD?" Only offered when a comparison environment is configured. Reads up to 100 objects of each kind per side and does not compare plan fixed charges, which Lago's plan list leaves out. |
 | `revenue_report` | "How did MRR and gross revenue move over the last 12 months?" (Lago analytics, refreshed daily; MRR and invoiced usage need a Lago premium licence) |
 | `receivables` | "How much is overdue, and how much of last month's invoicing have we collected?" (Lago analytics, refreshed daily; collection needs a Lago premium licence) |
+| `credits_and_liabilities` | "How much prepaid credit, credit note credit and coupon value do we owe customers?" (totals per currency; each list reads at most 500 records and says when it stops) |
 
 Every answer starts with the Lago environment it came from, for example `[PROD]`, and comes back both as text
 (for people) and as structured data (for programs). Nothing here can create, change or delete billing data.

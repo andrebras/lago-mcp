@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   (refreshed once a day). MRR and invoiced usage need a Lago premium licence; the report says when they are missing.
 - `receivables` tool: overdue balance per month of due date, and invoice collection by payment status per month,
   from Lago's analytics (refreshed once a day). Invoice collection needs a Lago premium licence.
+- `credits_and_liabilities` tool: money owed to customers, per currency: active wallet balances, credit notes
+  issued in a period and active coupons. Each list is read up to 500 records, and the answer says when it is capped.
 - Read-only Lago API client with timeouts, retries and readable errors.
 - stdio transport (`bin/lago-mcp`) and stateless Streamable HTTP transport (`POST /mcp`) behind a bearer token.
 - Environment label on every answer, and a JSON audit log line per tool call.

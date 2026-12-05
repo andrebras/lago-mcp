@@ -10,6 +10,7 @@ module LagoApi
   # below, the only method that sends a request.
   class Client
     include HttpPlumbing
+    include Pagination
     include Endpoints::Customers
     include Endpoints::Subscriptions
     include Endpoints::Invoices
