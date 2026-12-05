@@ -33,6 +33,20 @@ RSpec.describe PlanChangeEstimate do
     expect(estimate(fee(interval: nil))).to include(kind: "not_comparable", reason: /interval/)
   end
 
+  it "gives no figure when a fee or currency is missing" do
+    expect(estimate(fee(amount_cents: nil))).to include(kind: "not_comparable", reason: /fee or currency/)
+    expect(estimate(fee(amount_cents: 20_000), current: basic.with(currency: nil))).to include(kind: "not_comparable")
+  end
+
+  it "reads a subscription's own fee first, then its plan's" do
+    plan = { "amount_cents" => 4_900, "amount_currency" => "EUR", "interval" => "monthly" }
+
+    expect(described_class::Fee.of_subscription({ "plan_code" => "pro", "plan" => plan }))
+      .to have_attributes(amount_cents: 4_900, currency: "EUR", interval: "monthly")
+    expect(described_class::Fee.of_subscription({ "plan_amount_cents" => 3_000, "plan_amount_currency" => "USD" }))
+      .to have_attributes(amount_cents: 3_000, currency: "USD", interval: nil)
+  end
+
   it "gives no prorated figure without a billing period, and never counts days outside it" do
     expect(estimate(fee(amount_cents: 20_000), period_start: nil)).to include(prorated: false, reason: /period/)
     expect(estimate(fee(amount_cents: 20_000), today: Date.new(2027, 1, 5))).to include(remaining_days: 0,

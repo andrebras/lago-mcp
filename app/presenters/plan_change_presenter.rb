@@ -60,7 +60,8 @@ class PlanChangePresenter
   end
 
   def current_fee
-    fee(subscription["plan_amount_cents"], subscription["plan_amount_currency"], subscription.dig("plan", "interval"))
+    current = PlanChangeEstimate::Fee.of_subscription(subscription)
+    fee(current.amount_cents, current.currency, current.interval)
   end
 
   def target_fee

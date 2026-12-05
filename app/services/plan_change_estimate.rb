@@ -13,6 +13,22 @@ class PlanChangeEstimate
 
   # A plan's fixed fee as the estimate sees it.
   Fee = Data.define(:code, :amount_cents, :currency, :interval) do
+    # The subscription's own fee (which includes any override), else its plan's catalog fee.
+    def self.of_subscription(subscription)
+      plan = subscription["plan"] || {}
+      new(code: subscription["plan_code"], amount_cents: subscription["plan_amount_cents"] || plan["amount_cents"],
+          currency: subscription["plan_amount_currency"] || plan["amount_currency"], interval: plan["interval"])
+    end
+
+    def self.of_plan(plan)
+      new(code: plan["code"], amount_cents: plan["amount_cents"], currency: plan["amount_currency"],
+          interval: plan["interval"])
+    end
+
+    def known?
+      !amount_cents.nil? && currency.present?
+    end
+
     def yearly_cents
       factor = YEARLY_FACTOR[interval]
       factor && (amount_cents.to_i * factor)
@@ -29,6 +45,7 @@ class PlanChangeEstimate
 
   def call
     return { kind: "same_plan" } if current.code == target.code
+    return { kind: "not_comparable", reason: "Lago did not return a plan's fee or currency" } unless fees_known?
     return { kind: "not_comparable", reason: "the plans are in different currencies" } if currency_differs?
     return { kind: "not_comparable", reason: "a plan has an unknown billing interval" } unless yearly_known?
     return { kind: "downgrade", applies_on: period_end } if target.yearly_cents < current.yearly_cents
@@ -39,6 +56,10 @@ class PlanChangeEstimate
   private
 
   attr_reader :current, :target, :period_start, :period_end, :today
+
+  def fees_known?
+    current.known? && target.known?
+  end
 
   def currency_differs?
     current.currency != target.currency

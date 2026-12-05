@@ -62,14 +62,9 @@ module Tools
       end
 
       def estimate_for(subscription, target)
-        current = PlanChangeEstimate::Fee.new(
-          code: subscription["plan_code"], amount_cents: subscription["plan_amount_cents"],
-          currency: subscription["plan_amount_currency"], interval: subscription.dig("plan", "interval")
-        )
-        target_fee = PlanChangeEstimate::Fee.new(code: target["code"], amount_cents: target["amount_cents"],
-                                                 currency: target["amount_currency"], interval: target["interval"])
         PlanChangeEstimate.new(
-          current:, target: target_fee,
+          current: PlanChangeEstimate::Fee.of_subscription(subscription),
+          target: PlanChangeEstimate::Fee.of_plan(target),
           period_start: date(subscription["current_billing_period_started_at"]),
           period_end: date(subscription["current_billing_period_ending_at"]), today: Time.now.utc.to_date
         ).call
