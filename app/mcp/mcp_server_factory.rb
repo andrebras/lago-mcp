@@ -33,7 +33,9 @@ class McpServerFactory
 
   # Tools that change billing data, offered only in write mode. Each one previews; apply_change writes.
   WRITE_TOOLS = [
-    Tools::ChangeSubscription
+    Tools::ChangeSubscription,
+    Tools::VoidInvoice,
+    Tools::RetryInvoicePayment
   ].freeze
 
   WRITE_INSTRUCTIONS = <<~TEXT.squish
