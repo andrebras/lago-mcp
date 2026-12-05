@@ -16,9 +16,15 @@ module Resources
     mime_type "text/plain"
 
     # Template values arrive percent-encoded; Lago knows the customer by the decoded external ID.
+    # A malformed escape (such as "%zz") names no customer.
     def self.contents(server_context:, external_id:)
-      read_tool(server_context, uri: "lago://customer/#{external_id}", tool: Tools::CustomerOverview,
-                                arguments: { external_customer_id: URI.decode_uri_component(external_id) })
+      uri = "lago://customer/#{external_id}"
+      decoded = begin
+        URI.decode_uri_component(external_id)
+      rescue ArgumentError
+        raise MCP::Server::ResourceNotFoundError, uri
+      end
+      read_tool(server_context, uri:, tool: Tools::CustomerOverview, arguments: { external_customer_id: decoded })
     end
   end
 end

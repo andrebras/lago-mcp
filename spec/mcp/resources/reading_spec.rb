@@ -68,6 +68,10 @@ RSpec.describe Resources::Reading do
       expect(error).to include(code: -32_602, message: "Resource not found: lago://customer/ghost")
     end
 
+    it "answers resource not found for a malformed external ID" do
+      expect(read("lago://customer/acme%zz")[:error]).to include(code: -32_602)
+    end
+
     it "keeps Lago's readable message for other failures" do
       stub_lago("customers/acme", body: {}, status: 401)
       allow(AuditLog).to receive(:record)
