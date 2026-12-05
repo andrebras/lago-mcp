@@ -104,6 +104,20 @@ module LagoApi
       get("taxes", per_page: MAX_PER_PAGE).fetch("taxes")
     end
 
+    # Revenue analytics: one row per month (and currency). Lago refreshes them once a day, around midnight UTC.
+    # MRR and invoiced usage are premium features; Lago answers 403 without a premium licence.
+    def mrr(currency: nil, months: nil)
+      get("analytics/mrr", currency:, months:).fetch("mrrs")
+    end
+
+    def gross_revenue(currency: nil, months: nil, external_customer_id: nil)
+      get("analytics/gross_revenue", currency:, months:, external_customer_id:).fetch("gross_revenues")
+    end
+
+    def invoiced_usage(currency: nil, months: nil)
+      get("analytics/invoiced_usage", currency:, months:).fetch("invoiced_usages")
+    end
+
     private
 
     attr_reader :connection
