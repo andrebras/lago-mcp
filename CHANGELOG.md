@@ -46,4 +46,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `billing_health` tool: overdue invoices, failed payments, stale drafts and failed invoices, with alerts for automation.
 - MCP resources `lago://customer/{external_id}` (the `customer_overview` snapshot) and `lago://catalog` (the
   `plan_catalog`), labelled with the environment and audit-logged as `mcp.resource_read`.
+- MCP prompts `explain_charge`, `preflight_plan_change` and `weekly_billing_health`: ready-made requests that
+  tell the model which read-only tools to call and how to present the answer.
 - CI: RSpec with coverage, RuboCop, Brakeman, bundler-audit, gitleaks, CodeQL and a Docker build.
