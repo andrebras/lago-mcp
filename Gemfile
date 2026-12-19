@@ -6,7 +6,7 @@ ruby file: ".ruby-version"
 
 gem "faraday", "~> 2.12"
 gem "faraday-retry", "~> 2.2"
-gem "mcp", "~> 1.13"
+gem "mcp", "~> 1.14"
 gem "puma", ">= 6.6"
 gem "rails", "~> 8.1.4"
 
