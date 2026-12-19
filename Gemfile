@@ -4,7 +4,7 @@ source "https://rubygems.org"
 
 ruby file: ".ruby-version"
 
-gem "faraday", "~> 2.12"
+gem "faraday", "~> 2.16"
 gem "faraday-retry", "~> 2.2"
 gem "mcp", "~> 1.13"
 gem "puma", ">= 6.6"
