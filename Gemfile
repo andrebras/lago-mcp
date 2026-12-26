@@ -24,5 +24,5 @@ end
 
 group :test do
   gem "simplecov", require: false
-  gem "webmock", "~> 3.25"
+  gem "webmock", "~> 6.0"
 end
