@@ -14,7 +14,7 @@ group :development, :test do
   gem "brakeman", require: false
   gem "bundler-audit", require: false
   gem "debug", platforms: %i[mri], require: "debug/prelude"
-  gem "rspec-rails", "~> 8.0"
+  gem "rspec-rails", "~> 8.1"
   gem "rubocop", require: false
   gem "rubocop-performance", require: false
   gem "rubocop-rails", require: false
@@ -24,5 +24,5 @@ end
 
 group :test do
   gem "simplecov", require: false
-  gem "webmock", "~> 3.25"
+  gem "webmock", "~> 6.0"
 end
